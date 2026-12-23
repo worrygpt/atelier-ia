@@ -61,12 +61,16 @@ main{display:grid;grid-template-columns:272px minmax(0,1fr);border:1px solid var
 .grille{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .grille button{text-align:left}
 input[type=range]{width:100%;accent-color:var(--vert);height:28px;margin:0}
-#banque{display:flex;flex-wrap:wrap;gap:5px;max-height:240px;overflow-y:auto;font-size:12px}
-#banque span{border:1px solid rgba(255,255,255,.16);padding:2px 7px;color:var(--b60)}
-#banque .vu{border-color:var(--vert);color:var(--vert)}
+#liste{display:grid;gap:10px;padding:16px;background:var(--verre);border-top:1px solid var(--trait)}
+#liste div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#liste b{width:82px;color:var(--b60);font-weight:500}
+#liste span{display:flex;align-items:center;gap:9px;border:1px solid var(--trait);min-height:40px;padding:0 14px;font-size:17px;font-weight:700}
+#liste canvas{width:20px;height:20px;aspect-ratio:auto;display:block}
+#liste .vu{background:var(--vert);color:var(--noir);border-color:var(--vert)}
+@media (max-width:900px){#liste{padding:10px;gap:8px}#liste b{width:100%}#liste span{min-height:34px;font-size:14px;padding:0 10px}}
 #journal{margin:0;padding:10px 0 0;list-style:none;border-top:1px solid var(--trait);font-size:12px;line-height:1.7;color:var(--b60);min-height:7.5em}
 #journal li:first-child{color:var(--vert)}
-.cartes{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--trait);border:1px solid var(--trait)}
+.cartes{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--trait);border:1px solid var(--trait)}
 .cartes button{border:0;padding:0;aspect-ratio:1;background:rgba(3,14,7,.75);display:grid;place-items:center}
 .cartes button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--vert)}
 .cartes canvas{width:32px;height:32px}
@@ -89,8 +93,9 @@ input[type=range]{width:100%;accent-color:var(--vert);height:28px;margin:0}
   main{grid-template-columns:minmax(0,1fr)}
   .zone{order:-1;position:sticky;top:0;z-index:2}
   .volets{border-right:0;max-height:none}.depart{bottom:5%}.depart button{padding:0 11px;font-size:14px}
-  .cartes{grid-template-columns:repeat(8,1fr)}
+  .cartes{grid-template-columns:repeat(6,1fr)}
 }
+#niveaux button{padding:0 2px;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -127,13 +132,11 @@ input[type=range]{width:100%;accent-color:var(--vert);height:28px;margin:0}
       <div class="cartes" id="cartes"></div>
     </div>
     <div class="volet" id="v-objets" role="tabpanel" aria-labelledby="m-objets" hidden>
-      <p>Montre un objet ou une forme.</p>
-      <p id="banque-titre"></p>
-      <div id="banque"></div>
+      <p>Montre une forme dessinée ou un objet de la liste.</p>
     </div>
     <div class="volet" id="v-dessin" role="tabpanel" aria-labelledby="m-dessin" hidden>
       <p>Dessine avec l'index levé ou la souris.</p>
-      <div class="puces" id="formes"></div>
+      <div class="puces" id="formes" hidden></div>
       <label class="sr" for="forme-nom">Nom de la nouvelle forme</label>
       <input id="forme-nom" type="text" maxlength="14" placeholder="Nouvelle forme" autocomplete="off">
       <button id="forme-apprendre" type="button">Apprendre</button>
@@ -169,14 +172,15 @@ input[type=range]{width:100%;accent-color:var(--vert);height:28px;margin:0}
       </div>
       <p class="alerte" id="alerte" role="alert" hidden></p>
     </div>
+    <div id="liste" aria-label="Ce que l'IA reconnaît" hidden></div>
   </section>
 </main>
 </div>
 <video id="video" playsinline muted hidden></video>
 <script type="text/plain" id="ort-wasm" data-src="lib/ort.wasm"></script>
 <script type="text/plain" id="mp-objets" data-src="modeles/mp-objets.txt"></script>
-<script type="text/plain" id="mp-centre" data-src="modeles/mp-centre.txt"></script>
 <script type="text/plain" id="os-main" data-src="modeles/os-main.txt"></script>
+<script type="text/plain" id="os-corps" data-src="modeles/os-corps.txt"></script>
 <script type="text/plain" id="emotions" data-src="modeles/emotions.txt"></script>
 <script type="text/plain" id="mp-chargeur" data-src="lib/vision.js"></script>
 <script type="text/plain" id="mp-wasm" data-src="lib/vision.wasm"></script>
@@ -185,10 +189,10 @@ input[type=range]{width:100%;accent-color:var(--vert);height:28px;margin:0}
 <script type="text/plain" id="mp-visage" data-src="modeles/mp-visage.txt"></script>
 <script src="lib/ort.js"></script>
 <script src="lib/mediapipe.js"></script>
-<script src="lib/formes.js"></script>
-<script src="lib/vision-outils.js"></script>
+<script data-fil="formes" src="lib/formes.js"></script>
+<script data-fil="vision" src="lib/vision-outils.js"></script>
 <script src="lib/banque.js"></script>
-<script src="lib/osmain.js"></script>
+<script src="lib/os3d.js"></script>
 <script>
 (() => {
 'use strict';
@@ -215,7 +219,7 @@ const mp = window.__mp;
 const S = {
   mode: 'suivi', camOn: false, virtuel: null, cadre: null, ips: 0,
   // objets et formes reconnus
-  pret: false, objets: { suivis: [], centre: null, votes: [], tO: 0, tC: 0, tF: 0 }, vus: new Set(), collection: new Set(),
+  pret: false, objets: { suivis: [], centre: null, votes: [], tO: 0, tC: 0, tF: 0 }, vus: new Set(),
   // regard et émotions
   regard: { g: [0, 0], dir: 'centre', clins: 0, ferme: false, histo: [], modele: null, calib: null, point: null }, emo: { reseau: null, p: null, va: [0, 0], t: 0, nom: '', base: {}, etat: '' }, tete: [], journal: [],
   // suivi mains / corps / visage
@@ -234,8 +238,9 @@ const scene = $('scene'), g = scene.getContext('2d');
 const fond = document.createElement('canvas'); fond.width = W; fond.height = H; const gFond = fond.getContext('2d');
 const camCarre = document.createElement('canvas'); camCarre.width = camCarre.height = 448; const gCarre = camCarre.getContext('2d');
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const petit = toile(640, 360), gPetit = petit.getContext('2d'), gris = toile(320, 180), gGris = gris.getContext('2d', { willReadFrequently: true });
+const petit = toile(640, 360), gPetit = petit.getContext('2d'), gris = toile(640, 360), gGris = gris.getContext('2d', { willReadFrequently: true });
 const chair = toile(640, 360), gChair = chair.getContext('2d');
+const masque = toile(320, 180), gMasque = masque.getContext('2d'), decor = toile(640, 360), gDecor = decor.getContext('2d'), couche = toile(640, 360), gCouche = couche.getContext('2d');   // pour voir à travers la personne
 const flou = document.createElement('canvas'); flou.width = 64; flou.height = 36; const gFlou = flou.getContext('2d'), gAmb = $('ambiance').getContext('2d');
 const c224 = document.createElement('canvas'); c224.width = c224.height = 224; const g224 = c224.getContext('2d', { willReadFrequently: true });
 
@@ -262,29 +267,33 @@ function suivreBoites(liste, vues, t, type) {   // garde la même identité d'un
 }
 function logiqueObjets(t, avecObjets) {
   const O = S.objets, T = S.suivi;
-  if (t - O.tF > 90) {                          // formes sombres sur fond clair
-    O.tF = t; gGris.drawImage(fond, 0, 0, 320, 180); const d = gGris.getImageData(0, 0, 320, 180).data, n = new Uint8Array(320 * 180); for (let i = 0; i < n.length; i++) n[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
-    suivreBoites(O.suivis, Vision.contours(n, 320, 180).map(c => { const r = Formes.classer(S.formesFixes, c.pts); return r && r.confiance > 0.55 ? { nom: r.nom, score: r.confiance, boite: [c.x * 4, c.y * 4, c.l * 4, c.h * 4], pts: c.pts.map(p => [p[0] * 4 + 2, p[1] * 4 + 2]), info: { cat: 'forme', taille: Banque.formes[r.nom] } } : null; }).filter(Boolean), t, 'forme');
+  if (!O.occupe && t - O.tF > 60) {             // formes : calcul dans un fil à part, l'image reste fluide
+    O.tF = t; O.occupe = true; gGris.drawImage(fond, 0, 0, 640, 360); const d = gGris.getImageData(0, 0, 640, 360).data, n = new Uint8Array(640 * 360); for (let i = 0; i < n.length; i++) n[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+    chercherFormes(n).then(l => { O.occupe = false; O.neuves = l; });
   }
-  if (avecObjets && T.objets && t - O.tO > 80) {
-    O.tO = t; const r = T.objets.detectForVideo(video, t);
-    suivreBoites(O.suivis, (r.detections || []).map(d => { const c = d.categories[0], b = d.boundingBox, i = Banque.reperes[c.categoryName]; if (!i) return null; const k = S.cadre.dw / S.cadre.vw; return { nom: i.nom, score: c.score, boite: [W - (S.cadre.ox + (b.originX + b.width) * k), S.cadre.oy + b.originY * k, b.width * k, b.height * k], info: i }; }).filter(Boolean), t, 'objet');
+  if (O.neuves) { const l = O.neuves; O.neuves = null; suivreBoites(O.suivis, l.map(c => ({ nom: c.nom, score: c.confiance, boite: [c.x * 2, c.y * 2, c.l * 2, c.h * 2], pts: c.pts.map(p => [p[0] * 2 + 1, p[1] * 2 + 1]) })), t, 'forme'); }
+  if (avecObjets && T.objets && t - O.tO > Math.max(80, (O.duree || 0) * 4)) {      // sur un ordinateur lent, on cherche moins souvent pour garder l'image fluide
+    O.tO = t; const d0 = performance.now(), r = T.objets.detectForVideo(video, t); O.duree = performance.now() - d0;
+    suivreBoites(O.suivis, (r.detections || []).map(d => { const c = d.categories[0], b = d.boundingBox, nom = Banque.objets[c.categoryName]; if (!nom) return null; const k = S.cadre.dw / S.cadre.vw; return { nom, score: c.score, boite: [W - (S.cadre.ox + (b.originX + b.width) * k), S.cadre.oy + b.originY * k, b.width * k, b.height * k] }; }).filter(Boolean), t, 'objet');
   }
-  if (avecObjets && T.centre && t - O.tC > 320) {      // au centre : 150 objets du quotidien de plus
-    O.tC = t; const r = T.centre.classifyForVideo(camCarre, t), c = (r.classifications[0].categories || []).find(k => Banque.centre[k.categoryName]);
-    O.votes.push(c && c.score > 0.38 ? c : null); if (O.votes.length > 4) O.votes.shift();
-    const compte = {}; O.votes.forEach(v => { if (v) { const n = Banque.centre[v.categoryName].nom; compte[n] = compte[n] || { n: 0, score: 0, info: Banque.centre[v.categoryName] }; compte[n].n++; compte[n].score = Math.max(compte[n].score, v.score); } });
-    const m = Object.keys(compte).sort((a, b) => compte[b].n - compte[a].n)[0]; O.centre = m && compte[m].n >= 2 ? { nom: m, score: compte[m].score, info: compte[m].info, type: 'centre' } : null;
-  }
-  O.suivis = O.suivis.filter(o => t - o.t < 350 && (avecObjets || o.type === 'forme'));
-  const vus = O.suivis.filter(o => o.n >= 3 && t - o.t < 250); if (avecObjets && O.centre && !vus.some(o => o.nom === O.centre.nom)) vus.push(O.centre);
-  const avant = S.vus; S.vus = new Set(vus.map(o => o.nom)); O.visibles = vus;
-  S.vus.forEach(n => { if (!avant.has(n)) noter(n); if (!S.collection.has(n)) { S.collection.add(n); try { localStorage.setItem('atelier-ia-collection', JSON.stringify([...S.collection])); } catch (e) {} montrerBanque(); } });
+  O.suivis = O.suivis.filter(o => t - o.t < (o.type === 'forme' ? 700 : 400) && (avecObjets || o.type === 'forme'));
+  const vus = O.suivis.filter(o => o.n >= 2);
+  const avant = S.vus; montrerListe(); S.vus = new Set(vus.map(o => o.nom)); O.visibles = vus;
+  S.vus.forEach(n => { if (!avant.has(n)) noter(n); });
 }
-function montrerBanque() {
-  const boite = $('banque'), tri = Banque.noms.slice().sort((a, b) => S.collection.has(b) - S.collection.has(a)); boite.textContent = '';
-  tri.forEach(n => { const e = document.createElement('span'); e.textContent = n; if (S.collection.has(n)) e.className = 'vu'; boite.append(e); });
-  $('banque-titre').textContent = `Vus : ${S.collection.size} / ${Banque.noms.length}`;
+let fil = null, numero = 0; const attentes = {};
+async function preparerFil() {                  // le fil de calcul des formes, fabriqué à partir des mêmes fichiers que la page
+  const src = await Promise.all(['formes', 'vision'].map(async n => { const e = document.querySelector(`script[data-fil="${n}"]`); return e.src ? (await fetch(e.src)).text() : e.textContent; }));
+  const w = new Worker(URL.createObjectURL(new Blob([src.join('\n'), "\nconst base = Formes.creerBase(7, true); onmessage = e => { let r = []; try { r = Vision.formes(e.data.g, 640, 360, base, Formes); } catch (x) {} postMessage({ n: e.data.n, r }); };"], { type: 'text/javascript' })));
+  w.onmessage = e => { const f = attentes[e.data.n]; delete attentes[e.data.n]; if (f) f(e.data.r); }; w.onerror = () => { fil = null; Object.values(attentes).forEach(f => f([])); }; fil = w;
+}
+const chercherFormes = g => fil ? new Promise(ok => { attentes[++numero] = ok; fil.postMessage({ g, n: numero }, [g.buffer]); }) : new Promise(ok => setTimeout(() => ok(Vision.formes(g, 640, 360, S.formesFixes, Formes)), 0));
+let listeVue = '';
+function montrerListe() {                       // sous l'image : ce qu'on peut montrer, allumé quand c'est reconnu
+  const quoi = S.mode === 'objets' ? 'tout' : S.mode === 'dessin' || (S.mode === 'jeu' && S.jeu.source !== 'objets' && S.jeu.source !== 'mimes') ? 'formes' : S.mode === 'jeu' ? S.jeu.source : ''; const D = S.dessin.resultat, vus = S.mode === 'dessin' ? new Set(D && D.nom ? [D.nom] : []) : S.vus;
+  const cle = quoi + [...vus].join() + (S.dessin.base ? Formes.noms(S.dessin.base).length : 0); if (cle === listeVue) return; listeVue = cle; const boite = $('liste'); boite.textContent = ''; boite.hidden = !quoi;
+  const rang = (titre, noms) => { const l = document.createElement('div'), b = document.createElement('b'); b.textContent = titre; l.append(b); noms.forEach(n => { const e = document.createElement('span'); if (CARTES[SANS[n]]) { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.translate(20, 20); x.strokeStyle = x.fillStyle = vus.has(n) ? '#020503' : '#00ff41'; x.lineWidth = 3; x.beginPath(); CARTES[SANS[n]].forme(x, 15); x.stroke(); e.append(c); } e.append(n); if (vus.has(n)) e.className = 'vu'; l.append(e); }); boite.append(l); };
+  if (quoi === 'tout' || quoi === 'formes') rang('Formes', S.mode === 'dessin' ? Formes.noms(S.dessin.base) : Banque.formes); if (quoi === 'tout' || quoi === 'objets') rang('Objets', Object.values(Banque.objets)); if (quoi === 'mimes') rang('Mimes', CIBLES.mimes);
 }
 const derniers = {};
 function noter(texte) {                         // l'historique, en bas à gauche
@@ -315,9 +324,8 @@ async function assurer(nom) {                   // crée le suivi demandé la pr
   const creer = moteur => {
     const base = { baseOptions: { modelAssetBuffer: modele, delegate: moteur }, runningMode: 'VIDEO' };
     if (nom === 'mains') return mp.HandLandmarker.createFromOptions(T.jeu, Object.assign(base, { numHands: 2, minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.55, minTrackingConfidence: 0.6 }));
-    if (nom === 'corps') return mp.PoseLandmarker.createFromOptions(T.jeu, Object.assign(base, { numPoses: 1 }));
-    if (nom === 'objets') return mp.ObjectDetector.createFromOptions(T.jeu, Object.assign(base, { scoreThreshold: 0.42, maxResults: 8 }));
-    if (nom === 'centre') return mp.ImageClassifier.createFromOptions(T.jeu, { baseOptions: { modelAssetBuffer: modele, delegate: 'CPU' }, runningMode: 'VIDEO', maxResults: 8 });
+    if (nom === 'corps') return mp.PoseLandmarker.createFromOptions(T.jeu, Object.assign(base, { numPoses: 1, outputSegmentationMasks: true }));
+    if (nom === 'objets') return mp.ObjectDetector.createFromOptions(T.jeu, Object.assign(base, { scoreThreshold: 0.3, maxResults: 6, categoryAllowlist: Object.keys(Banque.objets) }));
     return mp.FaceLandmarker.createFromOptions(T.jeu, Object.assign(base, { numFaces: 1, outputFaceBlendshapes: true }));
   };
   try { T[nom] = await creer('GPU'); }
@@ -327,11 +335,11 @@ async function assurer(nom) {                   // crée le suivi demandé la pr
 
 function besoins() {                            // seuls les suivis utiles tournent
   if (S.virtuel && !S.virtuel.media) return [];
-  if (S.mode === 'objets') return ['objets', 'centre'];
+  if (S.mode === 'objets') return ['objets'];
   if (S.mode === 'dessin') return ['mains'];
-  if (S.mode === 'jeu') return { dessin: ['mains'], formes: [], objets: ['objets', 'centre'], mimes: ['visage', 'emotions'] }[S.jeu.source];
+  if (S.mode === 'jeu') return { dessin: ['mains'], formes: [], objets: ['objets'], mimes: ['visage', 'emotions'] }[S.jeu.source];
   const v = []; if (actif('c-mains') || actif('c-os')) v.push('mains'); if (['visage', 'regard', 'emotions'].some(n => actif('c-' + n))) v.push('visage');
-  if (actif('c-corps')) v.push('corps'); if (actif('c-emotions')) v.push('emotions'); return v;
+  if (actif('c-corps') || actif('c-os')) v.push('corps'); if (actif('c-emotions')) v.push('emotions'); return v;
 }
 const versScene = p => [W - (S.cadre.ox + p.x * S.cadre.dw), S.cadre.oy + p.y * S.cadre.dh];
 
@@ -347,22 +355,30 @@ function suivre() {
     gPetit.drawImage(video, 0, 0, 640, 360);
     T.corps.detectForVideo(petit, t, r => {
       T.resCorps = null; if (!r.landmarks || !r.landmarks[0]) return;
-      T.lis.corps = T.lis.corps || new Vision.Lisseur(1.1, 0.012); T.resCorps = { brut: r.landmarks[0], pts: T.lis.corps.passer(r.landmarks[0].map(versScene), t) };
+      T.lis.corps = T.lis.corps || new Vision.Lisseur(1.1, 0.012); T.resCorps = { brut: r.landmarks[0], pts: T.lis.corps.passer(reliefCorps(r.landmarks[0].map(versScene), r.worldLandmarks && r.worldLandmarks[0]), t) };
+      if (actif('c-os') && !T.sansMasque && r.segmentationMasks && r.segmentationMasks[0]) { try { lireMasque(r.segmentationMasks[0]); } catch (e) { T.sansMasque = true; } }
     });
   }
   if (!voulu.includes('visage') || !T.visage) T.resVisage = null;
   else if (!lent || T.image % 2 === 0) {
     const r = T.visage.detectForVideo(video, t); T.lis.visage = T.lis.visage || new Vision.Lisseur(1.6, 0.02);
-    T.resVisage = r.faceLandmarks && r.faceLandmarks[0] ? { brut: r.faceLandmarks[0], pts: T.lis.visage.passer(r.faceLandmarks[0].map(versScene), t), formes: r.faceBlendshapes && r.faceBlendshapes[0] ? r.faceBlendshapes[0].categories : [] } : null;
+    T.resVisage = r.faceLandmarks && r.faceLandmarks[0] ? { brut: r.faceLandmarks[0], pts: T.lis.visage.passer(r.faceLandmarks[0].map(q => [...versScene(q), q.z * S.cadre.dw]), t), formes: r.faceBlendshapes && r.faceBlendshapes[0] ? r.faceBlendshapes[0].categories : [] } : null;
   }
 }
 
 const taillePaume = p => Math.max(Math.hypot(p[0][0] - p[9][0], p[0][1] - p[9][1]), Math.hypot(p[5][0] - p[17][0], p[5][1] - p[17][1]));
 const OS_LIENS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [0, 9], [9, 10], [10, 11], [11, 12], [0, 13], [13, 14], [14, 15], [15, 16], [0, 17], [17, 18], [18, 19], [19, 20], [5, 17]];
-function enRelief(pts, monde) {                 // ajoute la profondeur, à la même échelle que l'image (les z négatifs sont plus près)
+function reliefCorps(pts, monde) { return enRelief(pts, monde, [[11, 12], [11, 23], [12, 24], [23, 24], [11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28]], true); }
+function enRelief(pts, monde, liens, centre) {                 // ajoute la profondeur, à la même échelle que l'image (les z négatifs sont plus près)
   if (!monde) return pts.map(p => [p[0], p[1], 0]);
-  let a = 0, b = 0; OS_LIENS.forEach(([i, j]) => { const e = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]), m = Math.hypot(monde[i].x - monde[j].x, monde[i].y - monde[j].y); a += e * m; b += m * m; });
-  const k = a / (b || 1e-9); return pts.map((p, i) => [p[0], p[1], (monde[i].z - monde[0].z) * k]);
+  let a = 0, b = 0; (liens || OS_LIENS).forEach(([i, j]) => { const e = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]), m = Math.hypot(monde[i].x - monde[j].x, monde[i].y - monde[j].y); a += e * m; b += m * m; });
+  const k = a / (b || 1e-9); return pts.map((p, i) => [p[0], p[1], (monde[i].z - (centre ? 0 : monde[0].z)) * k]);
+}
+function lireMasque(m) {                        // la silhouette de la personne, pour voir à travers
+  const w = m.width, h = m.height, a = m.getAsFloat32Array(), im = gMasque.createImageData(320, 180), d = im.data; let plein = 0;
+  for (let y = 0; y < 180; y++) { const l = Math.floor(y * h / 180) * w; for (let x = 0; x < 320; x++) { const i = (y * 320 + x) * 4; d[i + 1] = 255; d[i + 3] = Math.max(0, Math.min(255, (a[l + Math.floor(x * w / 320)] - 0.35) * 640)); if (d[i + 3] > 128) plein++; } }
+  if (plein < 300) { S.suivi.sansMasque = true; return; }      // certaines cartes graphiques ne savent pas relire la silhouette
+  S.suivi.masqueDroit = false; gMasque.putImageData(im, 0, 0); S.suivi.masque = performance.now(); S.suivi.masqueNeuf = true;
 }
 function suivreMains(r, t) {                    // chaque main garde son identité, ses points sont lissés, les doublons sont écartés
   const T = S.suivi, avant = T.resMains, vues = [];
@@ -445,8 +461,8 @@ function finirTrait(t) {
     else $('forme-statut').textContent = `${D.apprend.nom} : encore ${D.apprend.reste}`;
     dessinerFormes(); return;
   }
-  const r = Formes.classer(D.base, trait);
-  if (r && r.confiance >= 0.45) {
+  const r = Formes.reconnaitre(D.base, trait);
+  if (r && r.confiance >= 0.3) {
     D.resultat = { nom: r.nom, confiance: r.confiance, pts: trait, t };
     D.journal.unshift({ nom: r.nom, confiance: r.confiance }); D.journal.length = Math.min(D.journal.length, 5);
     if (S.jeu.enCours && S.jeu.source === 'dessin' && r.nom === S.jeu.cible) marquer(t);
@@ -566,7 +582,7 @@ function logiqueCorps() {
 /* =====================================================================
    5. JEU
    ===================================================================== */
-const CIBLES = { formes: Object.keys(Banque.formes), objets: ['téléphone', 'tasse', 'bouteille', 'livre', 'ciseaux', 'télécommande', 'clavier', 'souris', 'chaise', 'cuillère', 'fourchette', 'sac à dos'], mimes: ['Joie', 'Surprise', 'Colère', 'Tristesse'] };
+const CIBLES = { formes: Banque.formes, objets: Object.values(Banque.objets), mimes: ['Joie', 'Surprise', 'Colère', 'Tristesse'] };
 
 function nouvelleCible() {
   const J = S.jeu, tous = J.source === 'dessin' ? Formes.noms(S.dessin.base) : CIBLES[J.source], actuel = J.source === 'mimes' ? S.emo.nom : J.source === 'dessin' ? null : [...S.vus][0];
@@ -629,10 +645,9 @@ const CARTES = {
   rectangle: { nom: 'rectangle', forme: (x, s) => x.rect(-s, -s * 0.52, s * 2, s * 1.04) },
   triangle: { nom: 'triangle', forme: polygone([[0, -0.95], [0.95, 0.75], [-0.95, 0.75]]) },
   etoile: { nom: 'étoile', forme: polygone(Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 0.42 : 1; return [q * Math.cos(a), q * Math.sin(a)]; })) },
-  coeur: { nom: 'cœur', forme: polygone(Array.from({ length: 60 }, (_, i) => { const a = i * Math.PI / 30; return [Math.sin(a) ** 3 * 0.95, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17]; })) },
-  croix: { nom: 'croix', forme: polygone([[-0.3, -0.9], [0.3, -0.9], [0.3, -0.3], [0.9, -0.3], [0.9, 0.3], [0.3, 0.3], [0.3, 0.9], [-0.3, 0.9], [-0.3, 0.3], [-0.9, 0.3], [-0.9, -0.3], [-0.3, -0.3]]) },
   rien: { nom: 'rien', forme: null }
 };
+const SANS = { 'carré': 'carre', cercle: 'cercle', rectangle: 'rectangle', triangle: 'triangle', 'étoile': 'etoile' };
 function dessinerCarte(x, cle, s) {
   x.fillStyle = '#fbfbf7'; x.fillRect(-s * 1.25, -s * 1.25, s * 2.5, s * 2.5);
   x.fillStyle = '#14181a'; x.beginPath(); CARTES[cle].forme(x, s); x.fill();
@@ -757,28 +772,57 @@ function viseur() {                             // calibrage, puis point regard�
   return false;
 }
 
-function dessinerOs(mains) {                    // la peau devient translucide, les os apparaissent dessous
+function silhouette(p, vu, mains) {             // silhouette de secours, dessinée à partir des articulations
+  const x = gMasque, w = Math.max(Math.hypot(p[11][0] - p[12][0], p[11][1] - p[12][1]), Math.hypot(p[11][0] - p[23][0], p[11][1] - p[23][1]) * 0.55); x.clearRect(0, 0, 320, 180); x.save(); x.scale(0.25, 0.25); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = '#0f0';
+  const membre = (l, e) => { x.lineWidth = e * w; x.beginPath(); l.forEach((i, k) => k ? x.lineTo(p[i][0], p[i][1]) : x.moveTo(p[i][0], p[i][1])); x.stroke(); }, ok = l => l.every(vu);
+  const bas = vu(23) && vu(24), h1 = bas ? p[23] : [p[11][0], p[11][1] + w * 1.6], h2 = bas ? p[24] : [p[12][0], p[12][1] + w * 1.6]; x.lineWidth = w * 0.34; x.beginPath(); x.moveTo(p[11][0], p[11][1] + w * 0.08); x.lineTo(p[12][0], p[12][1] + w * 0.08); x.lineTo(h2[0], h2[1]); x.lineTo(h1[0], h1[1]); x.closePath(); x.fill(); x.stroke();
+  [[11, 13, 15], [12, 14, 16]].forEach((l, d) => { if (ok(l.slice(0, 2))) membre(l.slice(0, 2), 0.30); if (ok(l)) { membre(l.slice(1), 0.21); membre([l[2], 19 + d], 0.20); } }); [[23, 25, 27, 31], [24, 26, 28, 32]].forEach(l => { if (bas && ok(l.slice(0, 2))) membre(l.slice(0, 2), 0.42); if (bas && ok(l.slice(0, 3))) { membre(l.slice(1, 3), 0.29); membre(l.slice(2), 0.20); } });
+  const c = [(p[7][0] + p[8][0]) / 2, (p[7][1] + p[8][1]) / 2], sm = [(p[11][0] + p[12][0]) / 2, (p[11][1] + p[12][1]) / 2]; x.lineWidth = w * 0.34; x.beginPath(); x.moveTo(c[0], c[1]); x.lineTo(sm[0], sm[1]); x.stroke(); x.beginPath(); x.ellipse(c[0], c[1] - w * 0.06, w * 0.29, w * 0.38, 0, 0, Math.PI * 2); x.fill();
+  mains.forEach(m => { x.lineWidth = m.l * 0.24; [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [0, 9, 10, 11, 12], [0, 13, 14, 15, 16], [0, 17, 18, 19, 20]].forEach(l => { x.beginPath(); l.forEach((i, k) => k ? x.lineTo(m.pts[i][0], m.pts[i][1]) : x.moveTo(m.pts[i][0], m.pts[i][1])); x.stroke(); }); }); x.restore();
+  S.suivi.masqueDroit = true; S.suivi.masque = performance.now(); S.suivi.masqueNeuf = true;
+}
+const enMiroir = (x, src) => { const c = S.cadre; if (S.suivi.masqueDroit) { x.drawImage(src, 0, 0, 640, 360); return; } x.save(); x.translate(640, 0); x.scale(-1, 1); x.drawImage(src, c.ox / 2, c.oy / 2, c.dw / 2, c.dh / 2); x.restore(); };
+function dessinerSquelette() {                  // on efface la personne avec le décor mémorisé derrière elle, puis on pose ses os
+  const T = S.suivi, C = T.resCorps, k = $('transparence').value / 100, vu = i => C.brut[i].visibility === undefined || C.brut[i].visibility > 0.5;
+  const large = C ? Math.max(Math.hypot(C.pts[11][0] - C.pts[12][0], C.pts[11][1] - C.pts[12][1]), Math.hypot(C.pts[11][0] - C.pts[23][0], C.pts[11][1] - C.pts[23][1]) * 0.6) : 0, corps = C && Os3D.a('corps') && vu(11) && vu(12) && !T.resMains.some(m => taillePaume(m.pts) > large * 0.62);   // des mains plus grandes que le corps : ce « corps » est une erreur
+  if (!corps) { if (T.resMains.length || (T.resVisage && Os3D.a('corps'))) dessinerOs(T.resMains, T.resVisage); return; }
+  if (T.sansMasque) silhouette(C.pts, vu, T.resMains);
+  if (T.masque && performance.now() - T.masque < 600) {
+    if (!T.fondPret) { gDecor.drawImage(flou, 0, 0, 640, 360); T.fondPret = true; }
+    if (T.masqueNeuf) {
+      T.masqueNeuf = false; gCouche.globalCompositeOperation = 'copy'; gCouche.drawImage(fond, 0, 0, 640, 360); gCouche.globalCompositeOperation = 'destination-out';
+      [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]].forEach(([a, b]) => { gCouche.save(); gCouche.translate(a, b); enMiroir(gCouche, masque); gCouche.restore(); }); gDecor.globalAlpha = 0.22; gDecor.drawImage(couche, 0, 0); gDecor.globalAlpha = 1;
+    }
+    const dans = peindre => { gCouche.globalCompositeOperation = 'source-over'; gCouche.clearRect(0, 0, 640, 360); enMiroir(gCouche, masque); gCouche.globalCompositeOperation = 'source-in'; peindre(); gCouche.globalCompositeOperation = 'source-over'; };
+    dans(() => { gCouche.drawImage(decor, 0, 0); if (actif('c-nuit')) { gCouche.globalCompositeOperation = 'color'; gCouche.fillStyle = '#0f8f35'; gCouche.fillRect(0, 0, 640, 360); gCouche.globalCompositeOperation = 'destination-in'; enMiroir(gCouche, masque); } }); g.save(); g.globalAlpha = k * 0.8; g.drawImage(couche, 0, 0, W, H);
+    dans(() => { gCouche.fillStyle = '#010a04'; gCouche.fillRect(0, 0, 640, 360); }); g.globalAlpha = 0.25 + 0.4 * k; g.drawImage(couche, 0, 0, W, H);
+    gCouche.clearRect(0, 0, 640, 360); gCouche.shadowColor = VERT; gCouche.shadowBlur = 9; enMiroir(gCouche, masque); gCouche.shadowBlur = 0; gCouche.globalCompositeOperation = 'destination-out'; enMiroir(gCouche, masque); gCouche.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.9; g.drawImage(couche, 0, 0, W, H); g.restore();
+  }
+  const libres = T.resMains.slice(), prises = [null, null], mains = T.resMains.map(m => ({ id: m.id, pts: m.pts, droite: m.cote === 'droite' }));
+  [0, 1].forEach(d => { let m = null, e0 = large * 0.45; libres.forEach(h => { const e = Math.hypot(h.pts[0][0] - C.pts[15 + d][0], h.pts[0][1] - C.pts[15 + d][1]); if (e < e0) { e0 = e; m = h; } }); if (m) { libres.splice(libres.indexOf(m), 1); const h = mains.find(x => x.id === m.id); h.droite = d === 1; h.pts = m.pts.map(q => [q[0], q[1], q[2] + C.pts[15 + d][2]]); prises[d] = h; } });
+  g.drawImage(Os3D.rendre({ mains, corps: { pts: C.pts, vu, prises }, visage: T.resVisage && T.resVisage.pts }, 1), 0, 0);
+}
+function dessinerOs(mains, visage) {                    // la peau devient translucide, les os apparaissent dessous
   const k = $('transparence').value / 100; gChair.clearRect(0, 0, 640, 360); gChair.save(); gChair.scale(0.5, 0.5); gChair.lineCap = 'round'; gChair.lineJoin = 'round'; gChair.fillStyle = gChair.strokeStyle = '#021006';
   mains.forEach(m => { const p = m.pts, e = taillePaume(p) * 0.21; [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]].forEach((d, n) => { gChair.lineWidth = e * (n ? 1 : 1.15); gChair.beginPath(); d.forEach((i, q) => q ? gChair.lineTo(p[i][0], p[i][1]) : gChair.moveTo(p[i][0], p[i][1])); gChair.stroke(); }); gChair.lineWidth = e * 1.1; gChair.beginPath(); [0, 1, 2, 5, 9, 13, 17].forEach((i, q) => q ? gChair.lineTo(p[i][0], p[i][1]) : gChair.moveTo(p[i][0], p[i][1])); gChair.closePath(); gChair.fill(); gChair.stroke(); });
   gChair.restore(); g.save(); g.globalAlpha = k * 0.92; g.shadowColor = VERT; g.shadowBlur = 16; g.drawImage(chair, 0, 0, W, H); g.restore();
-  g.drawImage(OsMain.rendre(mains.map(m => ({ pts: m.pts, droite: m.cote === 'droite' })), 1), 0, 0);
+  g.drawImage(Os3D.rendre({ mains: mains.map(m => ({ pts: m.pts, droite: m.cote === 'droite' })), corps: null, visage: visage && visage.pts }, 1), 0, 0);
 }
 function dessinerSuivi() {
   const T = S.suivi, F = mp.FaceLandmarker, enSuivi = S.mode === 'suivi';
   g.save(); g.lineCap = 'square'; g.lineJoin = 'miter';
+  const avecOs = Os3D.a('main') && actif('c-os') && enSuivi; if (avecOs) dessinerSquelette();
   if (T.resVisage && enSuivi) {
     const pts = T.resVisage.pts;
-    if (actif('c-visage')) { g.strokeStyle = 'rgba(0,255,65,0.30)'; g.lineWidth = 0.8; liaisons(pts, F.FACE_LANDMARKS_TESSELATION); g.strokeStyle = 'rgba(214,255,224,0.95)'; g.lineWidth = 1.8; liaisons(pts, F.FACE_LANDMARKS_CONTOURS); }
+    if (actif('c-visage')) { g.strokeStyle = avecOs ? 'rgba(0,255,65,0.16)' : 'rgba(0,255,65,0.30)'; g.lineWidth = 0.8; liaisons(pts, F.FACE_LANDMARKS_TESSELATION); g.strokeStyle = avecOs ? 'rgba(0,255,65,0.75)' : 'rgba(214,255,224,0.95)'; g.lineWidth = avecOs ? 1.2 : 1.8; liaisons(pts, F.FACE_LANDMARKS_CONTOURS); }
     dessinerRegard(pts); cibler(pts, actif('c-emotions') && S.emo.nom ? `${S.emo.nom} ${pourcent(S.emo.score)}` : '', 22);
   }
-  if (T.resCorps && enSuivi) {
+  if (T.resCorps && enSuivi && actif('c-corps')) {
     const { pts, brut } = T.resCorps, vu = i => brut[i].visibility === undefined || brut[i].visibility > 0.45;
     const membres = (a, b) => a >= 11 && b >= 11 && !(a >= 17 && a <= 22) && !(b >= 17 && b <= 22) && vu(a) && vu(b);
     g.strokeStyle = BLANC; g.lineWidth = 3; liaisons(pts, mp.PoseLandmarker.POSE_CONNECTIONS, membres);
     g.fillStyle = VERT; [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(i => { if (vu(i)) carre(pts[i], 12); });
   }
-  const avecOs = OsMain.pret() && actif('c-os') && enSuivi && T.resMains.length;
-  if (avecOs) dessinerOs(T.resMains);
   T.resMains.forEach(m => {
     if (avecOs) { if (actif('c-mains')) cibler(m.pts, m.etat.geste.charAt(0).toUpperCase() + m.etat.geste.slice(1), 26); return; }
     g.strokeStyle = BLANC; g.lineWidth = 2.4; liaisons(m.pts, mp.HandLandmarker.HAND_CONNECTIONS);
@@ -833,7 +877,6 @@ function carteBarres(lignes) {                  // à droite : une barre par mes
   });
   return y + 16 + lignes.length * pas;
 }
-function carteLignes(lignes, y, l) { const x = W - l - 24; verre(x, y, l, 16 + lignes.length * 26); g.textAlign = 'left'; lignes.forEach((v, i) => { police(i || !lignes.titre ? 15 : 17, i ? 500 : 700); g.fillStyle = i || !lignes.titre ? BLANC : VERT; g.fillText(raccourcir(v, l - 28), x + 14, y + 27 + i * 26); }); }
 function carteHumeur(y) {                       // carré : désagréable ↔ agréable, calme ↔ excité
   const c = 150, x = W - c - 24, [v, a] = S.emo.va; verre(x, y, c, c); g.strokeStyle = 'rgba(255,255,255,0.2)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + c / 2, y + 8); g.lineTo(x + c / 2, y + c - 8); g.moveTo(x + 8, y + c / 2); g.lineTo(x + c - 8, y + c / 2); g.stroke();
   police(12, 500); g.fillStyle = GRIS; g.textAlign = 'center'; g.fillText('excité', x + c / 2, y + 18); g.fillText('calme', x + c / 2, y + c - 8); g.textAlign = 'left'; g.fillText('−', x + 8, y + c / 2 - 5); g.textAlign = 'right'; g.fillText('+', x + c - 8, y + c / 2 - 5);
@@ -842,12 +885,12 @@ function carteHumeur(y) {                       // carré : désagréable ↔ ag
 
 
 function sceneObjets() {
-  const O = S.objets, vus = O.visibles || []; coins(CADRE.x, CADRE.y, CADRE.c, CADRE.c, 'rgba(255,255,255,0.35)', 2, 30);
+  const O = S.objets, vus = O.visibles || [];
   vus.filter(o => o.boite).forEach(o => { if (o.pts) { g.save(); g.strokeStyle = VERT; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); o.pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.stroke(); g.restore(); } const [x, y, l, h] = o.boite; cibler([[x, y], [x + l, y + h]], `${o.nom} ${pourcent(o.score)}`, o.pts ? 16 : 0); });
-  const m = vus.filter(o => o.nom !== 'personne').sort((a, b) => b.score - a.score)[0] || vus[0];
-  if (m) { const i = m.info || {}, L = [m.nom, i.cat, i.taille, i.matiere].filter(Boolean); L.titre = true; carteLignes(L, 24, 250); legende('', m.nom); }
+  const m = vus.slice().sort((a, b) => (b.type === 'forme') - (a.type === 'forme') || b.score - a.score)[0];
+  if (m) legende('', m.nom);
   else if (S.virtuel && !S.virtuel.media) legende('', 'Clique sur une carte', BLANC);
-  else if (!S.suivi.objets && !(S.virtuel && !S.virtuel.media)) legende('', S.suivi.enCharge.objets === 'erreur' ? 'Formes seulement' : 'Chargement', BLANC);
+  else legende('', 'Je cherche', BLANC);
 }
 
 function sceneDessin(t) {
@@ -877,7 +920,7 @@ function sceneSuivi() {
   else if (manque.length) legende('', 'Chargement', BLANC);
   else if (S.tTete && t - S.tTete < 1300) legende('tête', S.signe);
   else if (T.duo) legende('mains', T.duo);
-  else if (T.resCorps && S.corps.posture) legende('', S.corps.posture);
+  else if (T.resCorps && S.corps.posture && actif('c-corps')) legende('', S.corps.posture);
 }
 
 function sceneJeu(t) {
@@ -902,10 +945,10 @@ const gPluie = toile(640, 360).getContext('2d'); gPluie.fillStyle = '#020503'; g
 function sceneAccueil(t) {
   if (t - tPluie > 45 && !(calme && tPluie)) { tPluie = t; gPluie.fillStyle = 'rgba(2,5,3,0.10)'; gPluie.fillRect(0, 0, 640, 360); gPluie.font = '9px "JetBrains Mono", monospace'; pluie.forEach((c, i) => { c.y += c.v * 8; if (c.y > 46) c.y = -Math.random() * 12; gPluie.fillStyle = Math.random() < 0.1 ? '#d6ffe0' : '#00ff41'; gPluie.fillText(SIGNES[Math.random() * SIGNES.length | 0], i * 10, Math.floor(c.y) * 8); }); }
   g.drawImage(gPluie.canvas, 0, 0, W, H); g.fillStyle = 'rgba(2,5,3,0.62)'; g.fillRect(0, 0, W, H);
-  const a = calme ? 0.35 : Math.sin(t / 2600) * 0.75, b = OsMain.pret() ? OsMain.repos() : null;
+  const a = calme ? 0.35 : Math.sin(t / 2600) * 0.75, b = Os3D.a('main') ? Os3D.repos() : null;
   if (b) {                                      // axes du modèle : on redresse la main, puis on la fait pivoter
     const c = b[9], l = Math.hypot(...c), Y = c.map(v => v / l), q = [0, 1, 2].map(i => b[17][i] - b[5][i]), d = q.reduce((n, v, i) => n + v * Y[i], 0), X0 = q.map((v, i) => v - Y[i] * d), m = Math.hypot(...X0), X = X0.map(v => v / m), Z = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]];
-    const pts = b.map(p => { const e = A => p[0] * A[0] + p[1] * A[1] + p[2] * A[2], x = e(X), y = e(Y), z = e(Z); return [W / 2 + (x * Math.cos(a) + z * Math.sin(a)) * 2.65, 545 - y * 2.65, (-x * Math.sin(a) + z * Math.cos(a)) * 2.65]; }); g.drawImage(OsMain.rendre([{ pts, droite: true }], 1), 0, 0);
+    const pts = b.map(p => { const e = A => p[0] * A[0] + p[1] * A[1] + p[2] * A[2], x = e(X), y = e(Y), z = e(Z); return [W / 2 + (x * Math.cos(a) + z * Math.sin(a)) * 2.65, 545 - y * 2.65, (-x * Math.sin(a) + z * Math.cos(a)) * 2.65]; }); g.drawImage(Os3D.rendre({ mains: [{ pts, droite: true }], corps: null, visage: null }, 1), 0, 0);
   }
   coins(W / 2 - 280, 32, 560, 560, 'rgba(0,255,65,0.7)', 2, 36);
   gAmb.fillStyle = '#0a140d'; gAmb.fillRect(0, 0, 64, 36);
@@ -935,7 +978,7 @@ function boucle(t) {
     if (S.mode === 'suivi' || (S.mode === 'jeu' && S.jeu.source === 'mimes')) logiqueVisage(t);
     if (S.mode === 'suivi') logiqueCorps();
     if (S.mode === 'objets' || (S.mode === 'jeu' && (S.jeu.source === 'formes' || S.jeu.source === 'objets'))) { try { logiqueObjets(t, S.mode === 'objets' || S.jeu.source === 'objets'); } catch (e) { console.error(e); } }
-    suivreJeu(t);
+    suivreJeu(t); montrerListe();
   }
   dessinerScene(t);
   if (S.film) $('filmer-texte').textContent = duree(performance.now() - S.filmT0);
@@ -992,7 +1035,7 @@ function ouvrirMode(mode) {
 
 function majCommandes() {
   ['allumer', 'sans-camera', 'depart-photo'].forEach(id => { $(id).disabled = !S.pret; }); $('filmer').disabled = !S.camOn; $('capture').disabled = !S.camOn; $('calibrer').disabled = !S.camOn;
-  majCartes(); montrerPalmares();
+  majCartes(); montrerPalmares(); montrerListe();
   scene.classList.toggle('tracable', S.camOn && (S.mode === 'dessin' || (S.mode === 'jeu' && S.jeu.enCours && S.jeu.source === 'dessin')));
   const non = !S.camOn || S.jeu.enCours; $('jeu-dessin').disabled = $('jeu-formes').disabled = non; $('jeu-objets').disabled = $('jeu-mimes').disabled = non || (S.virtuel && !S.virtuel.media);
   $('reglage-os').hidden = !actif('c-os');
@@ -1002,7 +1045,7 @@ async function demarrer() {
   try { $('noms').value = localStorage.getItem('atelier-ia-noms') || ''; } catch (e) {}
   chargerPalmares(); preparerCartes(); brancherSouris();
   S.dessin.base = Formes.creerBase(7);
-  S.formesFixes = Formes.creerBase(7); try { JSON.parse(localStorage.getItem('atelier-ia-collection') || '[]').forEach(n => { if (Banque.noms.includes(n)) S.collection.add(n); }); } catch (e) {} montrerBanque();
+  S.formesFixes = Formes.creerBase(7, true); preparerFil().catch(e => console.warn('formes calculées dans la page', e));
   dessinerFormes();
 
   $('noms').addEventListener('input', () => { try { localStorage.setItem('atelier-ia-noms', $('noms').value); } catch (e) {} });
@@ -1023,9 +1066,9 @@ async function demarrer() {
   try { await Promise.all([document.fonts.load('700 40px "JetBrains Mono"'), document.fonts.load('500 16px "JetBrains Mono"')]); } catch (e) {}
   requestAnimationFrame(boucle);
   S.pret = true; majCommandes();
-  try { OsMain.preparer(await octets('os-main'), W, H); } catch (e) { console.warn('os 3D indisponibles', e); }
+  try { Os3D.preparer(W, H); Os3D.charger('main', await octets('os-main')); octets('os-corps').then(o => Os3D.charger('corps', o)).catch(e => console.warn(e)); } catch (e) { console.warn('os 3D indisponibles', e); }
   try { await preparerSuivi(); if (!S.virtuel) { assurer('mains'); assurer('visage'); } }
-  catch (e) { console.error(e); ['mains', 'visage', 'corps', 'objets', 'centre'].forEach(n => { S.suivi.enCharge[n] = 'erreur'; }); }
+  catch (e) { console.error(e); ['mains', 'visage', 'corps', 'objets'].forEach(n => { S.suivi.enCharge[n] = 'erreur'; }); }
 }
 
 demarrer();
