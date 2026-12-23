@@ -1,13 +1,11 @@
-# Fichiers tiers embarqués dans l'appli
+# Fichiers tiers de l'appli
 
 | Fichier | Origine | Licence |
 |---|---|---|
-| `lib/tf.es2017.min.js` | paquet npm `@tensorflow/tfjs` 4.22.0 | Apache-2.0 |
-| `lib/mediapipe/*` | paquet npm `@mediapipe/tasks-vision` 0.10.14 (`vision_bundle.mjs`, `wasm/vision_wasm_internal.js`, `.wasm`) | Apache-2.0 |
-| `modeles/mobilenet/*` | `https://storage.googleapis.com/teachable-machine-models/mobilenet_v2_weights_tf_dim_ordering_tf_kernels_0.35_224_no_top/` (le MobileNet utilisé par Teachable Machine) | Apache-2.0 |
-| `modeles/mediapipe/hand_landmarker.task` | `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/` | Apache-2.0 |
-| `modeles/mediapipe/pose_landmarker_lite.task` | `https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/` | Apache-2.0 |
-| `modeles/mediapipe/face_landmarker.task` | `https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/` | Apache-2.0 |
-| `polices/chakra-petch-*.woff2` | paquet npm `@fontsource/chakra-petch` | SIL OFL 1.1 |
-| `polices/jetbrains-mono-*.woff2` | paquet npm `@fontsource/jetbrains-mono` | SIL OFL 1.1 |
-| `polices/inter-latin-wght-normal.woff2` | paquet npm `@fontsource-variable/inter` 5.3.2 | SIL OFL 1.1 |
+| Os de la main (`os-main`) | BodyParts3D, © The Database Center for Life Science. Modifié : 27 os allégés, lissés et recentrés. Copie STL : `Kevin-Mattheus-Moerman/BodyParts3D` | CC BY-SA 2.1 Japan |
+| Émotions (`emotions`) | EmotiEffLib `enet_b0_8_va_mtl` (`sb-ai-lab/EmotiEffLib`), poids convertis en demi-précision | Apache-2.0 (code et modèles du dépôt) |
+| Mains, visage, corps, objets, classement (`mp-*`) et bibliothèque `mediapipe` | Google MediaPipe Tasks Vision 0.10.14, EfficientDet-Lite0, EfficientNet-Lite0 | Apache-2.0 |
+| `ort` | npm `onnxruntime-web` 1.17.3 | MIT |
+| JetBrains Mono | npm `@fontsource/jetbrains-mono` | SIL OFL 1.1 |
+
+Filtre anti-tremblement : méthode « One Euro » (Casiez, Roussel, Vogel, 2012), réécrite ici.
