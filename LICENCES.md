@@ -2,6 +2,7 @@
 
 | Fichier | Origine | Licence |
 |---|---|---|
+| Os 3D (`os-main`, `os-corps`), présents dans l'historique du dépôt, plus utilisés par la page | BodyParts3D, © The Database Center for Life Science. Modifié : os allégés, lissés, recentrés et regroupés | CC BY-SA 2.1 Japan |
 | Émotions (`emotions`) | EmotiEffLib `enet_b0_8_va_mtl` (`sb-ai-lab/EmotiEffLib`), poids convertis en demi-précision | Apache-2.0 (code et modèles du dépôt) |
 | Mains, visage, corps, objets, classement (`mp-*`) et bibliothèque `mediapipe` | Google MediaPipe Tasks Vision 0.10.14, EfficientDet-Lite2 | Apache-2.0 |
 | `ort` | npm `onnxruntime-web` 1.17.3 | MIT |
