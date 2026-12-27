@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier IA</title>
-<meta name="claude:search" content="Atelier IA : vision par ordinateur dans le navigateur. Suivi des mains, du visage, du regard et du corps, lecture des émotions, os de la main en 3D superposés aux doigts, reconnaissance de formes et de plus de 200 objets sans entraînement, dessin en l'air et jeux chronométrés. Style hacker, noir et vert laser. Hand tracking, eye tracking, x-ray.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23020503' d='M0 0h16v16H0z'/%3E%3Cpath fill='%2300ff41' d='M5 5h6v6H5z'/%3E%3C/svg%3E">
+<meta name="claude:search" content="Atelier IA : vision par ordinateur dans le navigateur. Suivi précis des mains en 21 repères, du visage, du regard et du corps, reconnaissance de formes dessinées et de quelques objets sans entraînement, dessin en l'air et jeux chronométrés. Style minimaliste noir et blanc. Hand tracking, face mesh, eye tracking.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23fff' d='M5 5h6v6H5z'/%3E%3C/svg%3E">
 <style>
-@font-face{font-family:"JetBrains Mono";font-weight:500;font-display:swap;src:url(lib/jetbrains-mono-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"JetBrains Mono";font-weight:700;font-display:swap;src:url(lib/jetbrains-mono-latin-700-normal.woff2) format("woff2")}
-/* Trois couleurs, pas une de plus : noir, blanc, vert laser. Tout est carré. */
-:root{--noir:#020503;--blanc:#fff;--vert:#00ff41;--b60:rgba(255,255,255,.66);--trait:rgba(0,255,65,.26);--verre:rgba(3,14,7,.42);color-scheme:dark;
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(lib/inter.woff2) format("woff2")}
+/* Noir et blanc, rien d'autre. Tout est carré. */
+:root{--noir:#000;--blanc:#fff;--vif:#fff;--b60:rgba(255,255,255,.62);--trait:rgba(255,255,255,.13);--verre:rgba(10,10,10,.55);color-scheme:dark;
   --claude-color:#fff;--claude-background:transparent;--claude-radius:0;--claude-height:44px}
 *{box-sizing:border-box;min-width:0;border-radius:0}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;background:var(--noir);color:var(--blanc);font:500 14px/1.5 'JetBrains Mono',ui-monospace,Consolas,monospace;overflow-x:clip}
+body{margin:0;background:var(--noir);color:var(--blanc);font:450 14px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--trait);background:rgba(255,255,255,.05);min-height:44px;padding:0 14px;font-weight:700;transition:background .15s,border-color .15s}
+button{cursor:pointer;border:1px solid var(--trait);background:transparent;min-height:44px;padding:0 14px;font-weight:550;transition:background .15s,border-color .15s}
 button:hover:not(:disabled){background:rgba(255,255,255,.13)}
 button:disabled{cursor:not-allowed;color:rgba(255,255,255,.36)}
 :focus-visible{outline:2px solid var(--blanc);outline-offset:-2px}
@@ -26,18 +26,18 @@ input::placeholder{color:rgba(255,255,255,.5)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* l'image de la caméra, floutée, remplit tout l'écran derrière les panneaux */
-#ambiance{position:fixed;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);filter:blur(38px) brightness(.2) grayscale(1) sepia(1) hue-rotate(70deg) saturate(4);z-index:-1}
+#ambiance{position:fixed;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);filter:blur(38px) brightness(.28) grayscale(1);z-index:-1}
 .cadre{min-height:100dvh;display:flex;flex-direction:column;padding:clamp(10px,2vw,26px);max-width:1560px;margin:auto;justify-content:center}
 .barre{display:flex;align-items:stretch;border:1px solid var(--trait);background:var(--verre);backdrop-filter:blur(24px)}
 .barre h1{margin:0;padding:0 20px;display:flex;align-items:center;font-size:16px;font-weight:700;white-space:nowrap;border-right:1px solid var(--trait)}
 .modes{display:flex}
 .modes button{border:0;border-right:1px solid var(--trait);background:none;min-height:52px;padding:0 20px;color:var(--b60)}
-.modes button[aria-selected=true]{color:var(--blanc);background:rgba(255,255,255,.1);box-shadow:inset 0 -2px var(--vert)}
+.modes button[aria-selected=true]{color:var(--blanc);background:rgba(255,255,255,.1);box-shadow:inset 0 -2px var(--vif)}
 .droite{margin-left:auto;display:flex;align-items:center}
 .filmer{border:0;border-left:1px solid var(--trait);background:none;min-height:52px;display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
 .filmer i{width:11px;height:11px;background:var(--blanc)}
 .filmer:disabled i{opacity:.36}
-.filmer[aria-pressed=true]{background:var(--vert)!important;color:var(--noir)}
+.filmer[aria-pressed=true]{background:var(--vif)!important;color:var(--noir)}
 .filmer[aria-pressed=true] i{background:var(--noir)}
 
 main{display:grid;grid-template-columns:272px minmax(0,1fr);border:1px solid var(--trait);border-top:0}
@@ -50,29 +50,27 @@ main{display:grid;grid-template-columns:272px minmax(0,1fr);border:1px solid var
 .scene canvas.tracable{cursor:crosshair;touch-action:none}
 .depart{position:absolute;inset:auto 0 9% 0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}
 .depart button{backdrop-filter:blur(18px);background:var(--verre)}
-.plein,.depart .plein{background:var(--vert);border-color:var(--vert);color:var(--noir)}
+.plein,.depart .plein{background:var(--vif);border-color:var(--vif);color:var(--noir)}
 .plein:hover:not(:disabled){background:#fff}
 .plein:disabled{background:rgba(255,255,255,.05);border-color:var(--trait);color:rgba(255,255,255,.36)}
-.alerte{position:absolute;inset:0 0 auto 0;margin:0;padding:12px 16px;background:var(--noir);border-bottom:1px solid var(--vert);font-size:14px}
+.alerte{position:absolute;inset:0 0 auto 0;margin:0;padding:12px 16px;background:var(--noir);border-bottom:1px solid var(--vif);font-size:14px}
 
 .duo{display:flex}.duo>*{flex:1;padding:0 8px}.duo>*+*{border-left:0}.duo>.plein+.plein{border-left:1px solid var(--noir)}
-.bascule button[aria-pressed=true]{background:rgba(255,255,255,.16);box-shadow:inset 0 -2px var(--vert)}
+.bascule button[aria-pressed=true]{background:rgba(255,255,255,.16);box-shadow:inset 0 -2px var(--vif)}
 .bascule button[aria-pressed=false]{color:var(--b60)}
 .grille{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .grille button{text-align:left}
-input[type=range]{width:100%;accent-color:var(--vert);height:28px;margin:0}
+input[type=range]{width:100%;accent-color:var(--vif);height:28px;margin:0}
 #liste{display:grid;gap:10px;padding:16px;background:var(--verre);border-top:1px solid var(--trait)}
 #liste div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #liste b{width:82px;color:var(--b60);font-weight:500}
-#liste span{display:flex;align-items:center;gap:9px;border:1px solid var(--trait);min-height:40px;padding:0 14px;font-size:17px;font-weight:700}
+#liste span{display:flex;align-items:center;gap:9px;border:1px solid var(--trait);min-height:40px;padding:0 14px;font-size:16px;font-weight:550}
 #liste canvas{width:20px;height:20px;aspect-ratio:auto;display:block}
-#liste .vu{background:var(--vert);color:var(--noir);border-color:var(--vert)}
+#liste .vu{background:var(--vif);color:var(--noir);border-color:var(--vif)}
 @media (max-width:900px){#liste{padding:10px;gap:8px}#liste b{width:100%}#liste span{min-height:34px;font-size:14px;padding:0 10px}}
-#journal{margin:0;padding:10px 0 0;list-style:none;border-top:1px solid var(--trait);font-size:12px;line-height:1.7;color:var(--b60);min-height:7.5em}
-#journal li:first-child{color:var(--vert)}
 .cartes{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--trait);border:1px solid var(--trait)}
-.cartes button{border:0;padding:0;aspect-ratio:1;background:rgba(3,14,7,.75);display:grid;place-items:center}
-.cartes button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--vert)}
+.cartes button{border:0;padding:0;aspect-ratio:1;background:rgba(10,10,10,.75);display:grid;place-items:center}
+.cartes button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--vif)}
 .cartes canvas{width:32px;height:32px}
 .puces{display:flex;flex-wrap:wrap;gap:6px}
 .puce{border:1px solid var(--trait);display:flex;align-items:center;min-height:32px;padding:0 10px;font-size:14px}
@@ -85,7 +83,6 @@ input[type=range]{width:100%;accent-color:var(--vert);height:28px;margin:0}
 #palmares li{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--trait)}
 #palmares b{font-variant-numeric:tabular-nums}
 .pied{margin-top:auto}
-#c-nuit[aria-pressed=true]{box-shadow:inset 0 -2px var(--vert)}
 @media (max-width:900px){
   .cadre{padding:0;justify-content:flex-start}
   .barre{flex-wrap:wrap}.barre h1{border:0;flex:1;min-height:48px;padding:0 14px}
@@ -120,13 +117,11 @@ input[type=range]{width:100%;accent-color:var(--vert);height:28px;margin:0}
       <div class="grille bascule" role="group" aria-label="Suivre">
         <button type="button" id="c-mains" aria-pressed="true">Mains</button>
         <button type="button" id="c-visage" aria-pressed="true">Visage</button>
-        <button type="button" id="c-regard" aria-pressed="true">Regard</button>
-        <button type="button" id="c-emotions" aria-pressed="true">Émotions</button>
+        <button type="button" id="c-regard" aria-pressed="false">Regard</button>
+        <button type="button" id="c-emotions" aria-pressed="false">Émotions</button>
         <button type="button" id="c-corps" aria-pressed="false">Corps</button>
-        <button type="button" id="c-os" aria-pressed="true">Os 3D</button>
       </div>
-      <div id="reglage-os"><label for="transparence">Transparence</label><input id="transparence" type="range" min="0" max="100" value="75"><small style="color:var(--b60);font-size:11px">Os : BodyParts3D © DBCLS, CC BY-SA 2.1 JP</small></div>
-      <button type="button" id="calibrer">Calibrer le regard</button>
+      <button type="button" id="calibrer" hidden>Calibrer le regard</button>
     </div>
     <div class="volet" id="virtuel" hidden>
       <div class="cartes" id="cartes"></div>
@@ -151,8 +146,7 @@ input[type=range]{width:100%;accent-color:var(--vert);height:28px;margin:0}
       <ol id="palmares"></ol>
     </div>
     <div class="volet pied">
-      <ol id="journal" aria-label="Historique"></ol>
-      <div class="duo"><button type="button" id="c-nuit" aria-pressed="true">Vision nuit</button><button type="button" id="capture">Capture</button></div>
+      <div class="duo bascule"><button type="button" id="c-nuit" aria-pressed="true">Noir et blanc</button><button type="button" id="capture">Capture</button></div>
       <button id="photo" type="button" hidden>Photo ou vidéo</button>
       <button id="retirer" type="button" hidden>Retirer l'image</button>
       <button id="vraie-camera" type="button" hidden>Caméra</button>
@@ -179,8 +173,6 @@ input[type=range]{width:100%;accent-color:var(--vert);height:28px;margin:0}
 <video id="video" playsinline muted hidden></video>
 <script type="text/plain" id="ort-wasm" data-src="lib/ort.wasm"></script>
 <script type="text/plain" id="mp-objets" data-src="modeles/mp-objets.txt"></script>
-<script type="text/plain" id="os-main" data-src="modeles/os-main.txt"></script>
-<script type="text/plain" id="os-corps" data-src="modeles/os-corps.txt"></script>
 <script type="text/plain" id="emotions" data-src="modeles/emotions.txt"></script>
 <script type="text/plain" id="mp-chargeur" data-src="lib/vision.js"></script>
 <script type="text/plain" id="mp-wasm" data-src="lib/vision.wasm"></script>
@@ -191,8 +183,9 @@ input[type=range]{width:100%;accent-color:var(--vert);height:28px;margin:0}
 <script src="lib/mediapipe.js"></script>
 <script data-fil="formes" src="lib/formes.js"></script>
 <script data-fil="vision" src="lib/vision-outils.js"></script>
+<script data-fil="voir" src="lib/voir-formes.js"></script>
+<script src="lib/mains.js"></script>
 <script src="lib/banque.js"></script>
-<script src="lib/os3d.js"></script>
 <script>
 (() => {
 'use strict';
@@ -204,8 +197,8 @@ const NIVEAUX = {                // duree : la partie ; delai : temps laissé pa
   normal: { nom: 'Normal', duree: 30000, delai: {} },
   difficile: { nom: 'Difficile', duree: 30000, delai: { formes: 4000, mimes: 5000, objets: 8000, dessin: 6000 } }
 };
-const W = 1280, H = 720, CADRE = { x: 400, y: 120, c: 480 };   // la zone centrale, analysée de plus près en mode Objets
-const BLANC = '#ffffff', GRIS = 'rgba(255,255,255,0.68)', VERT = '#00ff41', NOIR = '#020503', POLICE = '"JetBrains Mono", ui-monospace, Consolas, monospace';
+const W = 1280, H = 720;
+const BLANC = '#ffffff', GRIS = 'rgba(255,255,255,0.68)', VIF = '#ffffff', NOIR = '#000000', POLICE = 'Inter, system-ui, sans-serif';
 const MODES = ['suivi', 'objets', 'dessin', 'jeu'];
 const LIBELLES = { suivi: 'Suivi', objets: 'Objets', dessin: 'Dessin', jeu: 'Jeu' };
 const actif = id => $(id).getAttribute('aria-pressed') === 'true';
@@ -219,11 +212,11 @@ const mp = window.__mp;
 const S = {
   mode: 'suivi', camOn: false, virtuel: null, cadre: null, ips: 0,
   // objets et formes reconnus
-  pret: false, objets: { suivis: [], centre: null, votes: [], tO: 0, tC: 0, tF: 0 }, vus: new Set(),
+  pret: false, objets: { suivis: [], tO: 0, tF: 0, forme: new VoirFormes.Stable(), clair: '' }, vus: new Set(),
   // regard et émotions
   regard: { g: [0, 0], dir: 'centre', clins: 0, ferme: false, histo: [], modele: null, calib: null, point: null }, emo: { reseau: null, p: null, va: [0, 0], t: 0, nom: '', base: {}, etat: '' }, tete: [], journal: [],
   // suivi mains / corps / visage
-  suivi: { jeu: null, pret: false, enCharge: {}, mains: null, corps: null, visage: null, dernierTemps: -1, image: 0, resMains: [], resCorps: null, resVisage: null, traines: {}, lis: { mains: {} }, prochaine: 1 },
+  suivi: { jeu: null, pret: false, enCharge: {}, mains: null, corps: null, visage: null, dernierTemps: -1, image: 0, resMains: [], resCorps: null, resVisage: null, lis: {}, moteurMains: new Mains.Suiveur() },
   // dessin en l'air
   dessin: { base: null, trait: null, lisse: null, ancre: null, dernierStylo: 0, dernierMouvement: 0, leverDabord: false, resultat: null, apprend: null, journal: [], souris: false },
   // visage et corps
@@ -236,11 +229,8 @@ window.__atelier = S;
 const video = $('video');
 const scene = $('scene'), g = scene.getContext('2d');
 const fond = document.createElement('canvas'); fond.width = W; fond.height = H; const gFond = fond.getContext('2d');
-const camCarre = document.createElement('canvas'); camCarre.width = camCarre.height = 448; const gCarre = camCarre.getContext('2d');
 const toile = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const petit = toile(640, 360), gPetit = petit.getContext('2d'), gris = toile(640, 360), gGris = gris.getContext('2d', { willReadFrequently: true });
-const chair = toile(640, 360), gChair = chair.getContext('2d');
-const masque = toile(320, 180), gMasque = masque.getContext('2d'), decor = toile(640, 360), gDecor = decor.getContext('2d'), couche = toile(640, 360), gCouche = couche.getContext('2d');   // pour voir à travers la personne
+const petit = toile(640, 360), gPetit = petit.getContext('2d'), gris = toile(W, H), gGris = gris.getContext('2d', { willReadFrequently: true });
 const flou = document.createElement('canvas'); flou.width = 64; flou.height = 36; const gFlou = flou.getContext('2d'), gAmb = $('ambiance').getContext('2d');
 const c224 = document.createElement('canvas'); c224.width = c224.height = 224; const g224 = c224.getContext('2d', { willReadFrequently: true });
 
@@ -267,40 +257,32 @@ function suivreBoites(liste, vues, t, type) {   // garde la même identité d'un
 }
 function logiqueObjets(t, avecObjets) {
   const O = S.objets, T = S.suivi;
-  if (!O.occupe && t - O.tF > 60) {             // formes : calcul dans un fil à part, l'image reste fluide
-    O.tF = t; O.occupe = true; gGris.drawImage(fond, 0, 0, 640, 360); const d = gGris.getImageData(0, 0, 640, 360).data, n = new Uint8Array(640 * 360); for (let i = 0; i < n.length; i++) n[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
-    chercherFormes(n).then(l => { O.occupe = false; O.neuves = l; });
+  if (!O.occupe && t - O.tF > 40) {             // formes : calcul dans un fil à part, l'image reste fluide
+    O.tF = t; O.occupe = true; gGris.drawImage(fond, 0, 0); const d = gGris.getImageData(0, 0, W, H).data, n = new Uint8Array(W * H), tour = O.tour; for (let i = 0, j = 0; i < n.length; i++, j += 4) n[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+    chercherFormes(n, O.clair).then(l => { O.occupe = false; if (tour !== O.tour) return; const f = O.forme.ajouter(l, t); if (f) O.clair = f.clair ? 'clair' : ''; });
   }
-  if (O.neuves) { const l = O.neuves; O.neuves = null; suivreBoites(O.suivis, l.map(c => ({ nom: c.nom, score: c.confiance, boite: [c.x * 2, c.y * 2, c.l * 2, c.h * 2], pts: c.pts.map(p => [p[0] * 2 + 1, p[1] * 2 + 1]) })), t, 'forme'); }
-  if (avecObjets && T.objets && t - O.tO > Math.max(80, (O.duree || 0) * 4)) {      // sur un ordinateur lent, on cherche moins souvent pour garder l'image fluide
+  if (avecObjets && T.objets && t - O.tO > Math.max(O.vue ? 700 : 120, (O.duree || 0) * 6)) {      // sur un ordinateur lent, on cherche moins souvent pour garder l'image fluide
     O.tO = t; const d0 = performance.now(), r = T.objets.detectForVideo(video, t); O.duree = performance.now() - d0;
     suivreBoites(O.suivis, (r.detections || []).map(d => { const c = d.categories[0], b = d.boundingBox, nom = Banque.objets[c.categoryName]; if (!nom) return null; const k = S.cadre.dw / S.cadre.vw; return { nom, score: c.score, boite: [W - (S.cadre.ox + (b.originX + b.width) * k), S.cadre.oy + b.originY * k, b.width * k, b.height * k] }; }).filter(Boolean), t, 'objet');
   }
-  O.suivis = O.suivis.filter(o => t - o.t < (o.type === 'forme' ? 700 : 400) && (avecObjets || o.type === 'forme'));
+  O.suivis = O.suivis.filter(o => avecObjets && t - o.t < 450);
   const vus = O.suivis.filter(o => o.n >= 2);
-  const avant = S.vus; montrerListe(); S.vus = new Set(vus.map(o => o.nom)); O.visibles = vus;
-  S.vus.forEach(n => { if (!avant.has(n)) noter(n); });
+  montrerListe(); O.visibles = vus; O.vue = O.forme.maintenant(t); S.vus = new Set(vus.map(o => o.nom)); if (O.vue) S.vus.add(O.vue.nom);
 }
 let fil = null, numero = 0; const attentes = {};
 async function preparerFil() {                  // le fil de calcul des formes, fabriqué à partir des mêmes fichiers que la page
-  const src = await Promise.all(['formes', 'vision'].map(async n => { const e = document.querySelector(`script[data-fil="${n}"]`); return e.src ? (await fetch(e.src)).text() : e.textContent; }));
-  const w = new Worker(URL.createObjectURL(new Blob([src.join('\n'), "\nconst base = Formes.creerBase(7, true); onmessage = e => { let r = []; try { r = Vision.formes(e.data.g, 640, 360, base, Formes); } catch (x) {} postMessage({ n: e.data.n, r }); };"], { type: 'text/javascript' })));
+  const src = await Promise.all(['formes', 'vision', 'voir'].map(async n => { const e = document.querySelector(`script[data-fil="${n}"]`); return e.src ? (await fetch(e.src)).text() : e.textContent; }));
+  const w = new Worker(URL.createObjectURL(new Blob([src.join('\n'), "\nconst base = Formes.creerBase(7, true); onmessage = e => { let r = []; try { r = VoirFormes.chercher(e.data.g, 1280, 720, base, Formes, Vision.contours, e.data.clair); } catch (x) {} postMessage({ n: e.data.n, r }); };"], { type: 'text/javascript' })));
   w.onmessage = e => { const f = attentes[e.data.n]; delete attentes[e.data.n]; if (f) f(e.data.r); }; w.onerror = () => { fil = null; Object.values(attentes).forEach(f => f([])); }; fil = w;
 }
-const chercherFormes = g => fil ? new Promise(ok => { attentes[++numero] = ok; fil.postMessage({ g, n: numero }, [g.buffer]); }) : new Promise(ok => setTimeout(() => ok(Vision.formes(g, 640, 360, S.formesFixes, Formes)), 0));
+const chercherFormes = (g, clair) => fil ? new Promise(ok => { attentes[++numero] = ok; fil.postMessage({ g, clair, n: numero }, [g.buffer]); }) : new Promise(ok => setTimeout(() => ok(VoirFormes.chercher(g, W, H, S.formesFixes, Formes, Vision.contours, clair)), 30));
 let listeVue = '';
 function montrerListe() {                       // sous l'image : ce qu'on peut montrer, allumé quand c'est reconnu
   const quoi = S.mode === 'objets' ? 'tout' : S.mode === 'dessin' || (S.mode === 'jeu' && S.jeu.source !== 'objets' && S.jeu.source !== 'mimes') ? 'formes' : S.mode === 'jeu' ? S.jeu.source : ''; const D = S.dessin.resultat, vus = S.mode === 'dessin' ? new Set(D && D.nom ? [D.nom] : []) : S.vus;
   const cle = quoi + [...vus].join() + (S.dessin.base ? Formes.noms(S.dessin.base).length : 0); if (cle === listeVue) return; listeVue = cle; const boite = $('liste'); boite.textContent = ''; boite.hidden = !quoi;
-  const rang = (titre, noms) => { const l = document.createElement('div'), b = document.createElement('b'); b.textContent = titre; l.append(b); noms.forEach(n => { const e = document.createElement('span'); if (CARTES[SANS[n]]) { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.translate(20, 20); x.strokeStyle = x.fillStyle = vus.has(n) ? '#020503' : '#00ff41'; x.lineWidth = 3; x.beginPath(); CARTES[SANS[n]].forme(x, 15); x.stroke(); e.append(c); } e.append(n); if (vus.has(n)) e.className = 'vu'; l.append(e); }); boite.append(l); };
+  const rang = (titre, noms) => { const l = document.createElement('div'), b = document.createElement('b'); b.textContent = titre; l.append(b); noms.forEach(n => { const e = document.createElement('span'); if (CARTES[SANS[n]]) { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d'); x.translate(20, 20); x.strokeStyle = x.fillStyle = vus.has(n) ? '#000' : '#fff'; x.lineWidth = 3; x.beginPath(); CARTES[SANS[n]].forme(x, 15); x.stroke(); e.append(c); } e.append(n); if (vus.has(n)) e.className = 'vu'; l.append(e); }); boite.append(l); };
   if (quoi === 'tout' || quoi === 'formes') rang('Formes', S.mode === 'dessin' ? Formes.noms(S.dessin.base) : Banque.formes); if (quoi === 'tout' || quoi === 'objets') rang('Objets', Object.values(Banque.objets)); if (quoi === 'mimes') rang('Mimes', CIBLES.mimes);
 }
-const derniers = {};
-function noter(texte) {                         // l'historique, en bas à gauche
-  const t = performance.now(); if (derniers[texte] && t - derniers[texte] < 2500) return; derniers[texte] = t;
-  const li = document.createElement('li'); li.textContent = `${new Date().toLocaleTimeString('fr-FR')} ${texte}`; const j = $('journal'); j.prepend(li); while (j.children.length > 5) j.lastChild.remove();
-}
-
 /* =====================================================================
    2. SUIVI : mains, corps entier et visage (MediaPipe)
    ===================================================================== */
@@ -323,8 +305,8 @@ async function assurer(nom) {                   // crée le suivi demandé la pr
   let modele; try { modele = await octets(`mp-${nom}`); } catch (e) { T.enCharge[nom] = 'erreur'; console.error(e); return; }
   const creer = moteur => {
     const base = { baseOptions: { modelAssetBuffer: modele, delegate: moteur }, runningMode: 'VIDEO' };
-    if (nom === 'mains') return mp.HandLandmarker.createFromOptions(T.jeu, Object.assign(base, { numHands: 2, minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.55, minTrackingConfidence: 0.6 }));
-    if (nom === 'corps') return mp.PoseLandmarker.createFromOptions(T.jeu, Object.assign(base, { numPoses: 1, outputSegmentationMasks: true }));
+    if (nom === 'mains') return mp.HandLandmarker.createFromOptions(T.jeu, Object.assign(base, { numHands: 2, minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 }));
+    if (nom === 'corps') return mp.PoseLandmarker.createFromOptions(T.jeu, Object.assign(base, { numPoses: 1, outputSegmentationMasks: false }));
     if (nom === 'objets') return mp.ObjectDetector.createFromOptions(T.jeu, Object.assign(base, { scoreThreshold: 0.3, maxResults: 6, categoryAllowlist: Object.keys(Banque.objets) }));
     return mp.FaceLandmarker.createFromOptions(T.jeu, Object.assign(base, { numFaces: 1, outputFaceBlendshapes: true }));
   };
@@ -338,8 +320,8 @@ function besoins() {                            // seuls les suivis utiles tourn
   if (S.mode === 'objets') return ['objets'];
   if (S.mode === 'dessin') return ['mains'];
   if (S.mode === 'jeu') return { dessin: ['mains'], formes: [], objets: ['objets'], mimes: ['visage', 'emotions'] }[S.jeu.source];
-  const v = []; if (actif('c-mains') || actif('c-os')) v.push('mains'); if (['visage', 'regard', 'emotions'].some(n => actif('c-' + n))) v.push('visage');
-  if (actif('c-corps') || actif('c-os')) v.push('corps'); if (actif('c-emotions')) v.push('emotions'); return v;
+  const v = []; if (actif('c-mains')) v.push('mains'); if (['visage', 'regard', 'emotions'].some(n => actif('c-' + n))) v.push('visage');
+  if (actif('c-corps')) v.push('corps'); if (actif('c-emotions')) v.push('emotions'); return v;
 }
 const versScene = p => [W - (S.cadre.ox + p.x * S.cadre.dw), S.cadre.oy + p.y * S.cadre.dh];
 
@@ -349,14 +331,13 @@ function suivre() {
   T.dernierTemps = video.currentTime; T.image++;
   const t = performance.now(), voulu = besoins(), lent = S.ips < 17 && voulu.length > 2;
   voulu.forEach(assurer);
-  if (!voulu.includes('mains') || !T.mains) T.resMains = []; else if (!lent || T.image % 2) suivreMains(T.mains.detectForVideo(video, t), t);
+  if (!voulu.includes('mains') || !T.mains) { T.resMains = []; T.moteurMains.vider(); } else suivreMains(T.mains.detectForVideo(video, t), t);      // les mains d'abord, à chaque image
   if (!voulu.includes('corps') || !T.corps) { T.resCorps = null; }
   else if (T.image % 2 === 0 || S.ips > 40) {
     gPetit.drawImage(video, 0, 0, 640, 360);
     T.corps.detectForVideo(petit, t, r => {
       T.resCorps = null; if (!r.landmarks || !r.landmarks[0]) return;
       T.lis.corps = T.lis.corps || new Vision.Lisseur(1.1, 0.012); T.resCorps = { brut: r.landmarks[0], pts: T.lis.corps.passer(reliefCorps(r.landmarks[0].map(versScene), r.worldLandmarks && r.worldLandmarks[0]), t) };
-      if (actif('c-os') && !T.sansMasque && r.segmentationMasks && r.segmentationMasks[0]) { try { lireMasque(r.segmentationMasks[0]); } catch (e) { T.sansMasque = true; } }
     });
   }
   if (!voulu.includes('visage') || !T.visage) T.resVisage = null;
@@ -366,7 +347,6 @@ function suivre() {
   }
 }
 
-const taillePaume = p => Math.max(Math.hypot(p[0][0] - p[9][0], p[0][1] - p[9][1]), Math.hypot(p[5][0] - p[17][0], p[5][1] - p[17][1]));
 const OS_LIENS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [0, 9], [9, 10], [10, 11], [11, 12], [0, 13], [13, 14], [14, 15], [15, 16], [0, 17], [17, 18], [18, 19], [19, 20], [5, 17]];
 function reliefCorps(pts, monde) { return enRelief(pts, monde, [[11, 12], [11, 23], [12, 24], [23, 24], [11, 13], [13, 15], [12, 14], [14, 16], [23, 25], [25, 27], [24, 26], [26, 28]], true); }
 function enRelief(pts, monde, liens, centre) {                 // ajoute la profondeur, à la même échelle que l'image (les z négatifs sont plus près)
@@ -374,55 +354,35 @@ function enRelief(pts, monde, liens, centre) {                 // ajoute la prof
   let a = 0, b = 0; (liens || OS_LIENS).forEach(([i, j]) => { const e = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]), m = Math.hypot(monde[i].x - monde[j].x, monde[i].y - monde[j].y); a += e * m; b += m * m; });
   const k = a / (b || 1e-9); return pts.map((p, i) => [p[0], p[1], (monde[i].z - (centre ? 0 : monde[0].z)) * k]);
 }
-function lireMasque(m) {                        // la silhouette de la personne, pour voir à travers
-  const w = m.width, h = m.height, a = m.getAsFloat32Array(), im = gMasque.createImageData(320, 180), d = im.data; let plein = 0;
-  for (let y = 0; y < 180; y++) { const l = Math.floor(y * h / 180) * w; for (let x = 0; x < 320; x++) { const i = (y * 320 + x) * 4; d[i + 1] = 255; d[i + 3] = Math.max(0, Math.min(255, (a[l + Math.floor(x * w / 320)] - 0.35) * 640)); if (d[i + 3] > 128) plein++; } }
-  if (plein < 300) { S.suivi.sansMasque = true; return; }      // certaines cartes graphiques ne savent pas relire la silhouette
-  S.suivi.masqueDroit = false; gMasque.putImageData(im, 0, 0); S.suivi.masque = performance.now(); S.suivi.masqueNeuf = true;
-}
-function suivreMains(r, t) {                    // chaque main garde son identité, ses points sont lissés, les doublons sont écartés
-  const T = S.suivi, avant = T.resMains, vues = [];
-  (r.landmarks || []).forEach((brut, i) => {
-    const pts = enRelief(brut.map(versScene), r.worldLandmarks && r.worldLandmarks[i]), l = taillePaume(pts), score = r.handednesses && r.handednesses[i] ? r.handednesses[i][0].score : 0.5;
-    if (vues.some(v => v.pts.reduce((a, p, k) => a + Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]), 0) / 21 < l * 0.35)) return;
-    vues.push({ pts, brut, l, score, monde: r.worldLandmarks && r.worldLandmarks[i], cote: r.handednesses && r.handednesses[i] && r.handednesses[i][0].categoryName === 'Left' ? 'droite' : 'gauche' });
+function suivreMains(r, t) {                    // voir lib/mains.js : identité, stabilité, trous comblés
+  const T = S.suivi, vues = (r.landmarks || []).map((brut, i) => {
+    const h = r.handednesses && r.handednesses[i] && r.handednesses[i][0], monde = r.worldLandmarks && r.worldLandmarks[i];
+    return { pts: enRelief(brut.map(versScene), monde), monde: monde && monde.map(p => [p.x, p.y, p.z]), score: h ? h.score : 0.5, cote: h && h.categoryName === 'Left' ? 'droite' : 'gauche' };
   });
-  const prises = new Set();
-  T.resMains = vues.map(v => {
-    let m = null, d = v.l * 1.8; avant.forEach(a => { if (prises.has(a.id)) return; const e = Math.hypot(a.pts[9][0] - v.pts[9][0], a.pts[9][1] - v.pts[9][1]); if (e < d) { d = e; m = a; } });
-    const id = m ? m.id : T.prochaine++; prises.add(id); const lis = T.lis.mains[id] || (T.lis.mains[id] = new Vision.Lisseur(1.5, 0.014)), etat = etatMain(v.brut, v.monde), h = m ? m.histo : [];
-    h.push(etat.geste); if (h.length > 5) h.shift(); const c = {}; h.forEach(g => { c[g] = (c[g] || 0) + 1; }); const stable = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
-    if (m && m.geste !== stable && c[stable] >= 3) noter(`main : ${stable}`); etat.geste = c[stable] >= 3 || !m ? stable : m.geste;
-    const cotes = m ? m.cotes : []; cotes.push(v.cote); if (cotes.length > 9) cotes.shift(); v.cote = cotes.filter(c => c === 'droite').length * 2 > cotes.length ? 'droite' : 'gauche';
-    return { id, cotes, cote: v.cote, pts: lis.passer(v.pts, t), etat, geste: etat.geste, histo: h, t, l: v.l };
+  T.resMains = T.moteurMains.passer(vues, t);
+  T.resMains.forEach(m => {
+    if (m.perdue && m.etat) return;
+    m.doigts = Mains.doigts(m.monde || m.pts, m.doigts); m.etat = etatMain(m);
+    m.histo.push(m.etat.geste); if (m.histo.length > 7) m.histo.shift(); const c = {}; m.histo.forEach(g => { c[g] = (c[g] || 0) + 1; });
+    const [nom, n] = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; if (!m.geste || n >= 4) m.geste = nom;     // un geste s'affiche quand il est tenu
   });
-  avant.forEach(a => { if (!prises.has(a.id) && t - a.t < 130) T.resMains.push(a); });      // une image manquée ne fait pas disparaître la main
-  Object.keys(T.lis.mains).forEach(id => { if (!T.resMains.some(m => String(m.id) === id)) delete T.lis.mains[id]; });
-  T.duo = ''; if (T.resMains.length === 2) { const [a, b] = T.resMains, e = k => Math.hypot(a.pts[k][0] - b.pts[k][0], a.pts[k][1] - b.pts[k][1]), l = (a.l + b.l) / 2; if (e(8) < l * 0.45 && e(4) < l * 0.55 && a.pts[4][1] > a.pts[8][1] && b.pts[4][1] > b.pts[8][1]) { T.duo = 'cœur'; noter('mains : cœur'); } }
+  T.duo = ''; if (T.resMains.length === 2) { const [a, b] = T.resMains, e = k => Math.hypot(a.pts[k][0] - b.pts[k][0], a.pts[k][1] - b.pts[k][1]), l = (a.l + b.l) / 2; if (e(8) < l * 0.45 && e(4) < l * 0.55 && a.pts[4][1] > a.pts[8][1] && b.pts[4][1] > b.pts[8][1]) T.duo = 'Cœur'; }
 }
 
-/* Quels doigts sont tendus ? On mesure le pli de chaque articulation sur les points en 3D,
-   ce qui marche quel que soit l'angle sous lequel la caméra voit la main. */
-function etatMain(brut, monde) {
-  const { vw, vh } = S.cadre;
-  const Q = monde ? monde.map(p => [p.x, p.y, p.z]) : brut.map(p => [p.x * vw, p.y * vh, (p.z || 0) * vw]);
-  const v = (a, b) => [Q[b][0] - Q[a][0], Q[b][1] - Q[a][1], Q[b][2] - Q[a][2]], n = u => Math.hypot(u[0], u[1], u[2]) || 1e-9;
-  const cos = (u, w) => (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / (n(u) * n(w)), d = (a, b) => n(v(a, b)), paume = d(0, 9);
-  const tendu = (mcp, pip, dip, bout) => cos(v(mcp, pip), v(pip, dip)) > 0.5 && cos(v(pip, dip), v(dip, bout)) > 0.5 && d(bout, 0) > d(pip, 0) * 1.02;
-  const pouce = cos(v(2, 3), v(3, 4)) > 0.45 && d(4, 6) > paume * 0.40 && d(4, 10) > paume * 0.55;   // pouce droit et loin des autres doigts
-  const doigts = [pouce, tendu(5, 6, 7, 8), tendu(9, 10, 11, 12), tendu(13, 14, 15, 16), tendu(17, 18, 19, 20)];
-  const nb = doigts.filter(Boolean).length, [, index, majeur, annulaire, auriculaire] = doigts;
+/* Le geste, à partir des doigts tendus. */
+function etatMain(m) {
+  const Q = m.monde || m.pts, d = (a, b) => Math.hypot(Q[b][0] - Q[a][0], Q[b][1] - Q[a][1], Q[b][2] - Q[a][2]), paume = d(0, 9), doigts = m.doigts, nb = doigts.filter(Boolean).length, [pouce, index, majeur, annulaire, auriculaire] = doigts, serre = m.etat && /^(OK|Pince)$/.test(m.etat.geste) ? 1.25 : 1;
   let geste;
-  if (d(4, 8) < paume * 0.30 && majeur && annulaire) geste = 'OK';
-  else if (d(4, 8) < paume * 0.24) geste = 'pince';
-  else if (nb === 0) geste = 'poing';
-  else if (index && majeur && annulaire && auriculaire) geste = 'main ouverte';
-  else if (index && auriculaire && !majeur && !annulaire) geste = 'rock';
-  else if (pouce && auriculaire && !index && !majeur && !annulaire) geste = 'appel';
-  else if (index && !majeur && !annulaire && !auriculaire) geste = 'index pointé';
+  if (d(4, 8) < paume * 0.30 * serre && majeur && annulaire) geste = 'OK';
+  else if (d(4, 8) < paume * 0.24 * serre) geste = 'Pince';
+  else if (nb === 0) geste = 'Poing';
+  else if (index && majeur && annulaire && auriculaire) geste = 'Main ouverte';
+  else if (index && auriculaire && !majeur && !annulaire) geste = 'Rock';
+  else if (pouce && auriculaire && !index && !majeur && !annulaire) geste = 'Appel';
+  else if (index && !majeur && !annulaire && !auriculaire) geste = 'Index';
   else if (index && majeur && !annulaire && !auriculaire) geste = 'V';
-  else if (pouce && nb === 1) geste = brut[4].y < brut[2].y - 0.02 ? 'pouce levé' : 'pouce tendu';
-  else geste = `${nb} doigts`;
+  else if (pouce && nb === 1) geste = m.pts[4][1] < m.pts[2][1] - m.l * 0.15 ? 'Pouce levé' : 'Pouce';
+  else geste = `${nb} doigt${nb > 1 ? 's' : ''}`;
   return { doigts, nb, geste, pince: d(4, 8) / paume, stylo: index && !majeur && !annulaire };
 }
 
@@ -430,19 +390,16 @@ function etatMain(brut, monde) {
    3. DESSIN EN L'AIR : l'index trace, l'IA reconnaît la forme
    ===================================================================== */
 function logiqueDessin(t) {
-  const D = S.dessin, mains = S.suivi.resMains;
+  const D = S.dessin, mains = S.suivi.resMains.filter(m => m.etat && !m.perdue);
   if (D.souris) return;                          // la souris dessine déjà
   let main = null;
-  if (D.trait && D.lisse) {                      // on garde la main qui dessinait déjà
-    let mieux = Infinity;
-    mains.forEach(m => { const e = Math.hypot(m.pts[8][0] - D.lisse[0], m.pts[8][1] - D.lisse[1]); if (m.etat.stylo && e < mieux) { mieux = e; main = m; } });
-  } else main = mains.find(m => m.etat.stylo) || null;
+  main = D.trait ? mains.find(m => m.id === D.main && m.etat.stylo) || null : mains.find(m => m.etat.stylo && m.vues > 4) || null;   // la main qui a commencé finit
 
   if (D.leverDabord) { if (!main) D.leverDabord = false; return; }   // après une validation à l'arrêt, il faut baisser l'index avant de redessiner
   if (main) {
     const p = main.pts[8];
-    D.lisse = D.lisse && D.trait ? [D.lisse[0] * 0.45 + p[0] * 0.55, D.lisse[1] * 0.45 + p[1] * 0.55] : p.slice();
-    if (!D.trait) { D.trait = [D.lisse.slice()]; D.resultat = null; D.ancre = D.lisse.slice(); D.dernierMouvement = t; }
+    D.lisse = D.lisse && D.trait ? [D.lisse[0] * 0.2 + p[0] * 0.8, D.lisse[1] * 0.2 + p[1] * 0.8] : [p[0], p[1]];
+    if (!D.trait) { D.main = main.id; D.trait = [D.lisse.slice()]; D.resultat = null; D.ancre = D.lisse.slice(); D.dernierMouvement = t; }
     else { const dernier = D.trait[D.trait.length - 1]; if (Math.hypot(D.lisse[0] - dernier[0], D.lisse[1] - dernier[1]) > 4) D.trait.push(D.lisse.slice()); }
     if (Math.hypot(D.lisse[0] - D.ancre[0], D.lisse[1] - D.ancre[1]) > 14) { D.ancre = D.lisse.slice(); D.dernierMouvement = t; }
     D.dernierStylo = t;
@@ -540,7 +497,7 @@ function logiqueVisage(t) {
   if (E.reseau && !E.occupe && t - E.t > 180 && (S.mode === 'jeu' || actif('c-emotions'))) { E.t = t; lireEmotions(V.brut); }
   const p = Vision.fusion(E.net && t - E.tNet < 1500 ? E.net : null, Vision.muscles(f)); E.p = E.p ? E.p.map((v, i) => v * 0.82 + p[i] * 0.18) : p;
   const k = E.p.reduce((b, v, i, a) => v > a[b] ? i : b, 0), nom = Vision.EMOTIONS[k]; E.score = E.p[k];
-  if (nom !== E.candidat) { E.candidat = nom; E.tC = t; } if (nom !== E.nom && t - E.tC > 350 && E.score > 0.38) { E.nom = nom; if (S.mode === 'jeu' || actif('c-emotions')) noter(`émotion : ${nom.toLowerCase()}`); }
+  if (nom !== E.candidat) { E.candidat = nom; E.tC = t; } if (nom !== E.nom && t - E.tC > 350 && E.score > 0.38) { E.nom = nom; }
   logiqueRegard(V, f, t);
 }
 function logiqueRegard(V, f, t) {
@@ -558,14 +515,14 @@ function logiqueRegard(V, f, t) {
   // oui / non de la tête
   const H2 = S.tete; H2.push([t, lacet, tangage]); while (H2.length && t - H2[0][0] > 1400) H2.shift();
   const allers = (k, seuil) => { let n = 0, sens = 0, ext = H2[0][k]; H2.forEach(h => { const v = h[k]; if (sens >= 0 && ext - v > seuil) { n += sens ? 1 : 0; sens = -1; ext = v; } else if (sens <= 0 && v - ext > seuil) { n += sens ? 1 : 0; sens = 1; ext = v; } else if ((sens > 0 && v > ext) || (sens < 0 && v < ext)) ext = v; }); return n; };
-  if (H2.length > 8 && t - (S.tTete || 0) > 1800) { const n = allers(1, 0.07), o = allers(2, 0.045); if (n >= 3 && n >= o) { S.signe = 'Non'; S.tTete = t; noter('tête : non'); } else if (o >= 3) { S.signe = 'Oui'; S.tTete = t; noter('tête : oui'); } }
+  if (H2.length > 8 && t - (S.tTete || 0) > 1800) { const n = allers(1, 0.07), o = allers(2, 0.045); if (n >= 3 && n >= o) { S.signe = 'Non'; S.tTete = t; } else if (o >= 3) { S.signe = 'Oui'; S.tTete = t; } }
   calibrage(t);
 }
 const POINTS_REGARD = [[640, 360], [90, 80], [640, 80], [1190, 80], [90, 360], [1190, 360], [90, 640], [640, 640], [1190, 640]];
 function calibrage(t) {
   const C = S.regard.calib; if (!C) return; if (!C.t0) C.t0 = t;
   const e = t - C.t0; if (e > 750 && !S.regard.ferme) { C.X.push(S.regard.traits); C.Y.push(POINTS_REGARD[C.i]); }
-  if (e > 1800) { C.i++; C.t0 = t; if (C.i >= POINTS_REGARD.length) { S.regard.modele = Vision.regression(C.X, C.Y, 0.004); S.regard.lis = null; S.regard.calib = null; noter('regard calibré'); $('calibrer').textContent = 'Recalibrer le regard'; } }
+  if (e > 1800) { C.i++; C.t0 = t; if (C.i >= POINTS_REGARD.length) { S.regard.modele = Vision.regression(C.X, C.Y, 0.004); S.regard.lis = null; S.regard.calib = null; $('calibrer').textContent = 'Recalibrer le regard'; } }
 }
 
 function logiqueCorps() {
@@ -667,7 +624,7 @@ function activerSansCamera() {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
   const V = S.virtuel = { carte: 'carre', media: null, souris: null, x: W / 2, y: H / 2, minuteur: 0 };
   const peindre = () => {
-    const t = performance.now() / 1000, fondV = x.createLinearGradient(0, 0, W, H); fondV.addColorStop(0, '#24332a'); fondV.addColorStop(1, '#0d1510');
+    const t = performance.now() / 1000, fondV = x.createLinearGradient(0, 0, W, H); fondV.addColorStop(0, '#2b2b2b'); fondV.addColorStop(1, '#111');
     x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = fondV; x.fillRect(0, 0, W, H);
     x.setTransform(-1, 0, 0, 1, W, 0);            // la scène retourne l'image comme un miroir : on la retourne d'avance
     if (V.media) { const mw = V.media.videoWidth || V.media.width, mh = V.media.videoHeight || V.media.height; if (!mw) return; const k = Math.min(W / mw, H / mh), w = mw * k, h = mh * k; x.drawImage(V.media, (W - w) / 2, (H - h) / 2, w, h); return; }
@@ -717,8 +674,8 @@ const police = (taille, poids) => { g.font = `${poids || 500} ${taille}px ${POLI
 function verre(x, y, w, h) {                    // panneau translucide : l'image derrière, floutée, sous un voile sombre
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
   if (S.camOn) g.drawImage(flou, 0, 0, W, H);
-  g.fillStyle = 'rgba(2,8,4,0.66)'; g.fillRect(x, y, w, h); g.restore();
-  g.strokeStyle = 'rgba(255,255,255,0.24)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  g.fillStyle = 'rgba(0,0,0,0.62)'; g.fillRect(x, y, w, h); g.restore();
+  g.strokeStyle = 'rgba(255,255,255,0.14)'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 }
 function ajuster(texte, largeurMax, tailleMax, tailleMin, poids) {
   let taille = tailleMax;
@@ -729,11 +686,12 @@ function raccourcir(texte, largeurMax) { if (g.measureText(texte).width <= large
 
 function dessinerFond() {
   const vw = video.videoWidth, vh = video.videoHeight; if (!vw) return false;
+  if (S.cadre && S.cadre.vw === vw && S.cadre.vh === vh && video.currentTime === S.tFond) return true;     // l'image et les repères changent toujours ensemble
+  S.tFond = video.currentTime;
   const k = Math.max(W / vw, H / vh), dw = vw * k, dh = vh * k, ox = (W - dw) / 2, oy = (H - dh) / 2;
   S.cadre = { vw, vh, dw, dh, ox, oy };
   gFond.save(); gFond.translate(W, 0); gFond.scale(-1, 1); gFond.drawImage(video, ox, oy, dw, dh); gFond.restore();   // effet miroir
-  gCarre.drawImage(fond, CADRE.x, CADRE.y, CADRE.c, CADRE.c, 0, 0, 448, 448);
-  gFlou.imageSmoothingQuality = 'high'; gFlou.drawImage(fond, 0, 0, 64, 36); if (actif('c-nuit')) { gFlou.globalCompositeOperation = 'color'; gFlou.fillStyle = '#0f8f35'; gFlou.fillRect(0, 0, 64, 36); gFlou.globalCompositeOperation = 'source-over'; } gAmb.drawImage(flou, 0, 0);
+  gFlou.imageSmoothingQuality = 'high'; gFlou.drawImage(fond, 0, 0, 64, 36); if (actif('c-nuit')) { gFlou.globalCompositeOperation = 'saturation'; gFlou.fillStyle = '#000'; gFlou.fillRect(0, 0, 64, 36); gFlou.globalCompositeOperation = 'source-over'; } gAmb.drawImage(flou, 0, 0);
   return true;
 }
 
@@ -761,97 +719,58 @@ function cibler(pts, texte, marge) {            // encadre ce qui est suivi, ave
 const carre = (p, c) => g.fillRect(p[0] - c / 2, p[1] - c / 2, c, c);
 
 function dessinerRegard(pts) {
-  const R = S.regard; if (!actif('c-regard') || !R.actif) return; g.save(); g.strokeStyle = VERT; g.lineWidth = 2.5;
+  const R = S.regard; if (!actif('c-regard') || !R.actif) return; g.save(); g.strokeStyle = VIF; g.lineWidth = 2.5;
   [[468, 469, 471], [473, 474, 476]].forEach(([c, a, b]) => { const r = Math.max(4, Math.hypot(pts[a][0] - pts[b][0], pts[a][1] - pts[b][1]) / 2), k = r * 14; g.beginPath(); g.arc(pts[c][0], pts[c][1], r, 0, Math.PI * 2); g.stroke(); if (!R.ferme) { g.beginPath(); g.moveTo(...pts[c]); g.lineTo(pts[c][0] + R.g[0] * k, pts[c][1] + R.g[1] * k); g.stroke(); } });
   g.restore();
 }
 function viseur() {                             // calibrage, puis point regardé
   const R = S.regard, t = performance.now();
-  if (R.calib) { const p = POINTS_REGARD[R.calib.i], k = 1 - Math.min(1, (t - (R.calib.t0 || t)) / 1800); g.fillStyle = 'rgba(2,8,4,0.6)'; g.fillRect(0, 0, W, H); coins(p[0] - 14 - 40 * k, p[1] - 14 - 40 * k, 28 + 80 * k, 28 + 80 * k, VERT, 3, 12); g.fillStyle = BLANC; carre(p, 10); if (!R.calib.i) legende('', 'Fixe le point, tête immobile', BLANC); return true; }
-  if (R.modele && R.point && R.actif && actif('c-regard')) { const [x, y] = R.point; coins(x - 34, y - 34, 68, 68, VERT, 3, 16); g.fillStyle = VERT; carre([x, y], 8); g.strokeStyle = 'rgba(0,255,65,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  if (R.calib) { const p = POINTS_REGARD[R.calib.i], k = 1 - Math.min(1, (t - (R.calib.t0 || t)) / 1800); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fillRect(0, 0, W, H); coins(p[0] - 14 - 40 * k, p[1] - 14 - 40 * k, 28 + 80 * k, 28 + 80 * k, VIF, 3, 12); g.fillStyle = BLANC; carre(p, 10); if (!R.calib.i) legende('', 'Fixe le point, tête immobile', BLANC); return true; }
+  if (R.modele && R.point && R.actif && actif('c-regard')) { const [x, y] = R.point; coins(x - 34, y - 34, 68, 68, VIF, 3, 16); g.fillStyle = VIF; carre([x, y], 8); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
   return false;
 }
 
-function silhouette(p, vu, mains) {             // silhouette de secours, dessinée à partir des articulations
-  const x = gMasque, w = Math.max(Math.hypot(p[11][0] - p[12][0], p[11][1] - p[12][1]), Math.hypot(p[11][0] - p[23][0], p[11][1] - p[23][1]) * 0.55); x.clearRect(0, 0, 320, 180); x.save(); x.scale(0.25, 0.25); x.lineCap = x.lineJoin = 'round'; x.strokeStyle = x.fillStyle = '#0f0';
-  const membre = (l, e) => { x.lineWidth = e * w; x.beginPath(); l.forEach((i, k) => k ? x.lineTo(p[i][0], p[i][1]) : x.moveTo(p[i][0], p[i][1])); x.stroke(); }, ok = l => l.every(vu);
-  const bas = vu(23) && vu(24), h1 = bas ? p[23] : [p[11][0], p[11][1] + w * 1.6], h2 = bas ? p[24] : [p[12][0], p[12][1] + w * 1.6]; x.lineWidth = w * 0.34; x.beginPath(); x.moveTo(p[11][0], p[11][1] + w * 0.08); x.lineTo(p[12][0], p[12][1] + w * 0.08); x.lineTo(h2[0], h2[1]); x.lineTo(h1[0], h1[1]); x.closePath(); x.fill(); x.stroke();
-  [[11, 13, 15], [12, 14, 16]].forEach((l, d) => { if (ok(l.slice(0, 2))) membre(l.slice(0, 2), 0.30); if (ok(l)) { membre(l.slice(1), 0.21); membre([l[2], 19 + d], 0.20); } }); [[23, 25, 27, 31], [24, 26, 28, 32]].forEach(l => { if (bas && ok(l.slice(0, 2))) membre(l.slice(0, 2), 0.42); if (bas && ok(l.slice(0, 3))) { membre(l.slice(1, 3), 0.29); membre(l.slice(2), 0.20); } });
-  const c = [(p[7][0] + p[8][0]) / 2, (p[7][1] + p[8][1]) / 2], sm = [(p[11][0] + p[12][0]) / 2, (p[11][1] + p[12][1]) / 2]; x.lineWidth = w * 0.34; x.beginPath(); x.moveTo(c[0], c[1]); x.lineTo(sm[0], sm[1]); x.stroke(); x.beginPath(); x.ellipse(c[0], c[1] - w * 0.06, w * 0.29, w * 0.38, 0, 0, Math.PI * 2); x.fill();
-  mains.forEach(m => { x.lineWidth = m.l * 0.24; [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [0, 9, 10, 11, 12], [0, 13, 14, 15, 16], [0, 17, 18, 19, 20]].forEach(l => { x.beginPath(); l.forEach((i, k) => k ? x.lineTo(m.pts[i][0], m.pts[i][1]) : x.moveTo(m.pts[i][0], m.pts[i][1])); x.stroke(); }); }); x.restore();
-  S.suivi.masqueDroit = true; S.suivi.masque = performance.now(); S.suivi.masqueNeuf = true;
-}
-const enMiroir = (x, src) => { const c = S.cadre; if (S.suivi.masqueDroit) { x.drawImage(src, 0, 0, 640, 360); return; } x.save(); x.translate(640, 0); x.scale(-1, 1); x.drawImage(src, c.ox / 2, c.oy / 2, c.dw / 2, c.dh / 2); x.restore(); };
-function dessinerSquelette() {                  // on efface la personne avec le décor mémorisé derrière elle, puis on pose ses os
-  const T = S.suivi, C = T.resCorps, k = $('transparence').value / 100, vu = i => C.brut[i].visibility === undefined || C.brut[i].visibility > 0.5;
-  const large = C ? Math.max(Math.hypot(C.pts[11][0] - C.pts[12][0], C.pts[11][1] - C.pts[12][1]), Math.hypot(C.pts[11][0] - C.pts[23][0], C.pts[11][1] - C.pts[23][1]) * 0.6) : 0, corps = C && Os3D.a('corps') && vu(11) && vu(12) && !T.resMains.some(m => taillePaume(m.pts) > large * 0.62);   // des mains plus grandes que le corps : ce « corps » est une erreur
-  if (!corps) { if (T.resMains.length || (T.resVisage && Os3D.a('corps'))) dessinerOs(T.resMains, T.resVisage); return; }
-  if (T.sansMasque) silhouette(C.pts, vu, T.resMains);
-  if (T.masque && performance.now() - T.masque < 600) {
-    if (!T.fondPret) { gDecor.drawImage(flou, 0, 0, 640, 360); T.fondPret = true; }
-    if (T.masqueNeuf) {
-      T.masqueNeuf = false; gCouche.globalCompositeOperation = 'copy'; gCouche.drawImage(fond, 0, 0, 640, 360); gCouche.globalCompositeOperation = 'destination-out';
-      [[0, 0], [10, 0], [-10, 0], [0, 10], [0, -10]].forEach(([a, b]) => { gCouche.save(); gCouche.translate(a, b); enMiroir(gCouche, masque); gCouche.restore(); }); gDecor.globalAlpha = 0.22; gDecor.drawImage(couche, 0, 0); gDecor.globalAlpha = 1;
-    }
-    const dans = peindre => { gCouche.globalCompositeOperation = 'source-over'; gCouche.clearRect(0, 0, 640, 360); enMiroir(gCouche, masque); gCouche.globalCompositeOperation = 'source-in'; peindre(); gCouche.globalCompositeOperation = 'source-over'; };
-    dans(() => { gCouche.drawImage(decor, 0, 0); if (actif('c-nuit')) { gCouche.globalCompositeOperation = 'color'; gCouche.fillStyle = '#0f8f35'; gCouche.fillRect(0, 0, 640, 360); gCouche.globalCompositeOperation = 'destination-in'; enMiroir(gCouche, masque); } }); g.save(); g.globalAlpha = k * 0.8; g.drawImage(couche, 0, 0, W, H);
-    dans(() => { gCouche.fillStyle = '#010a04'; gCouche.fillRect(0, 0, 640, 360); }); g.globalAlpha = 0.25 + 0.4 * k; g.drawImage(couche, 0, 0, W, H);
-    gCouche.clearRect(0, 0, 640, 360); gCouche.shadowColor = VERT; gCouche.shadowBlur = 9; enMiroir(gCouche, masque); gCouche.shadowBlur = 0; gCouche.globalCompositeOperation = 'destination-out'; enMiroir(gCouche, masque); gCouche.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.9; g.drawImage(couche, 0, 0, W, H); g.restore();
-  }
-  const libres = T.resMains.slice(), prises = [null, null], mains = T.resMains.map(m => ({ id: m.id, pts: m.pts, droite: m.cote === 'droite' }));
-  [0, 1].forEach(d => { let m = null, e0 = large * 0.45; libres.forEach(h => { const e = Math.hypot(h.pts[0][0] - C.pts[15 + d][0], h.pts[0][1] - C.pts[15 + d][1]); if (e < e0) { e0 = e; m = h; } }); if (m) { libres.splice(libres.indexOf(m), 1); const h = mains.find(x => x.id === m.id); h.droite = d === 1; h.pts = m.pts.map(q => [q[0], q[1], q[2] + C.pts[15 + d][2]]); prises[d] = h; } });
-  g.drawImage(Os3D.rendre({ mains, corps: { pts: C.pts, vu, prises }, visage: T.resVisage && T.resVisage.pts }, 1), 0, 0);
-}
-function dessinerOs(mains, visage) {                    // la peau devient translucide, les os apparaissent dessous
-  const k = $('transparence').value / 100; gChair.clearRect(0, 0, 640, 360); gChair.save(); gChair.scale(0.5, 0.5); gChair.lineCap = 'round'; gChair.lineJoin = 'round'; gChair.fillStyle = gChair.strokeStyle = '#021006';
-  mains.forEach(m => { const p = m.pts, e = taillePaume(p) * 0.21; [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]].forEach((d, n) => { gChair.lineWidth = e * (n ? 1 : 1.15); gChair.beginPath(); d.forEach((i, q) => q ? gChair.lineTo(p[i][0], p[i][1]) : gChair.moveTo(p[i][0], p[i][1])); gChair.stroke(); }); gChair.lineWidth = e * 1.1; gChair.beginPath(); [0, 1, 2, 5, 9, 13, 17].forEach((i, q) => q ? gChair.lineTo(p[i][0], p[i][1]) : gChair.moveTo(p[i][0], p[i][1])); gChair.closePath(); gChair.fill(); gChair.stroke(); });
-  gChair.restore(); g.save(); g.globalAlpha = k * 0.92; g.shadowColor = VERT; g.shadowBlur = 16; g.drawImage(chair, 0, 0, W, H); g.restore();
-  g.drawImage(Os3D.rendre({ mains: mains.map(m => ({ pts: m.pts, droite: m.cote === 'droite' })), corps: null, visage: visage && visage.pts }, 1), 0, 0);
-}
+
 function dessinerSuivi() {
   const T = S.suivi, F = mp.FaceLandmarker, enSuivi = S.mode === 'suivi';
-  g.save(); g.lineCap = 'square'; g.lineJoin = 'miter';
-  const avecOs = Os3D.a('main') && actif('c-os') && enSuivi; if (avecOs) dessinerSquelette();
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
   if (T.resVisage && enSuivi) {
     const pts = T.resVisage.pts;
-    if (actif('c-visage')) { g.strokeStyle = avecOs ? 'rgba(0,255,65,0.16)' : 'rgba(0,255,65,0.30)'; g.lineWidth = 0.8; liaisons(pts, F.FACE_LANDMARKS_TESSELATION); g.strokeStyle = avecOs ? 'rgba(0,255,65,0.75)' : 'rgba(214,255,224,0.95)'; g.lineWidth = avecOs ? 1.2 : 1.8; liaisons(pts, F.FACE_LANDMARKS_CONTOURS); }
-    dessinerRegard(pts); cibler(pts, actif('c-emotions') && S.emo.nom ? `${S.emo.nom} ${pourcent(S.emo.score)}` : '', 22);
+    if (actif('c-visage')) { g.strokeStyle = 'rgba(255,255,255,0.13)'; g.lineWidth = 0.7; liaisons(pts, F.FACE_LANDMARKS_TESSELATION); g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = 1.2; liaisons(pts, F.FACE_LANDMARKS_CONTOURS); }
+    dessinerRegard(pts); if (actif('c-emotions') && S.emo.nom) etiqueter(pts, `${S.emo.nom} ${pourcent(S.emo.score)}`);
   }
   if (T.resCorps && enSuivi && actif('c-corps')) {
     const { pts, brut } = T.resCorps, vu = i => brut[i].visibility === undefined || brut[i].visibility > 0.45;
     const membres = (a, b) => a >= 11 && b >= 11 && !(a >= 17 && a <= 22) && !(b >= 17 && b <= 22) && vu(a) && vu(b);
-    g.strokeStyle = BLANC; g.lineWidth = 3; liaisons(pts, mp.PoseLandmarker.POSE_CONNECTIONS, membres);
-    g.fillStyle = VERT; [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(i => { if (vu(i)) carre(pts[i], 12); });
+    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 2; liaisons(pts, mp.PoseLandmarker.POSE_CONNECTIONS, membres);
+    [11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(i => { if (vu(i)) repere(pts[i], 5, true); });
   }
-  T.resMains.forEach(m => {
-    if (avecOs) { if (actif('c-mains')) cibler(m.pts, m.etat.geste.charAt(0).toUpperCase() + m.etat.geste.slice(1), 26); return; }
-    g.strokeStyle = BLANC; g.lineWidth = 2.4; liaisons(m.pts, mp.HandLandmarker.HAND_CONNECTIONS);
-    m.pts.forEach((p, i) => { const bout = i % 4 === 0 && i > 0; g.fillStyle = bout && m.etat.doigts[i / 4 - 1] ? VERT : BLANC; carre(p, bout ? 13 : 6); });
-    if (m.etat.pince < 0.9 && enSuivi) { g.strokeStyle = VERT; g.lineWidth = 1.5; g.setLineDash([4, 5]); g.beginPath(); g.moveTo(...m.pts[4]); g.lineTo(...m.pts[8]); g.stroke(); g.setLineDash([]); }
-    if (enSuivi) cibler(m.pts, m.etat.geste.charAt(0).toUpperCase() + m.etat.geste.slice(1), 26);
-  });
+  if (!enSuivi || actif('c-mains')) T.resMains.forEach(m => dessinerMain(m, enSuivi));
   g.restore();
 }
-
-/* les traînées lumineuses laissées par le bout des cinq doigts */
-function dessinerTraines(t) {
-  const Tr = S.suivi.traines, vues = {};
-  S.suivi.resMains.forEach(m => {
-    vues[m.cote] = true; const liste = Tr[m.cote] || (Tr[m.cote] = [[], [], [], [], []]);
-    [4, 8, 12, 16, 20].forEach((i, k) => { liste[k].push([m.pts[i][0], m.pts[i][1], t]); while (liste[k].length && t - liste[k][0][2] > 420) liste[k].shift(); });
-  });
-  Object.keys(Tr).forEach(cote => { if (!vues[cote]) delete Tr[cote]; });
-  g.save(); g.lineCap = 'round';
-  Object.values(Tr).forEach(liste => liste.forEach(points => {
-    for (let i = 1; i < points.length; i++) { const a = points[i - 1], b = points[i], age = 1 - (t - b[2]) / 420; g.strokeStyle = `rgba(0,255,65,${0.6 * age})`; g.lineWidth = 1 + 3 * age; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
-  }));
+function repere(p, r, plein) {                  // un point cerné de noir : lisible sur la peau comme sur une feuille blanche
+  g.beginPath(); g.arc(p[0], p[1], r + 1.6, 0, Math.PI * 2); g.fillStyle = 'rgba(0,0,0,0.6)'; g.fill();
+  g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI * 2); if (plein) { g.fillStyle = BLANC; g.fill(); } else { g.fillStyle = NOIR; g.fill(); g.strokeStyle = BLANC; g.lineWidth = Math.max(1.4, r * 0.32); g.stroke(); }
+}
+const DOIGTS = [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]], PAUME = [0, 5, 9, 13, 17];
+function dessinerMain(m, nommer) {              // 21 repères ; le bout est plein quand le doigt est tendu
+  const p = m.pts, k = Math.max(0.55, Math.min(1.35, m.l / 150)); g.save(); if (m.perdue) g.globalAlpha = Math.max(0, 1 - m.perdue / 260);
+  const lignes = () => { g.beginPath(); PAUME.forEach((i, n) => n ? g.lineTo(p[i][0], p[i][1]) : g.moveTo(p[i][0], p[i][1])); g.closePath(); DOIGTS.forEach(d => d.forEach((i, n) => n ? g.lineTo(p[i][0], p[i][1]) : g.moveTo(p[i][0], p[i][1]))); g.stroke(); };
+  g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 4.6 * k; lignes(); g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 1.7 * k; lignes();
+  p.map((q, i) => i).sort((a, b) => p[b][2] - p[a][2]).forEach(i => { const bout = i > 0 && i % 4 === 0; repere(p[i], (bout ? 6.5 : 3.4) * k, !bout || !m.etat || m.etat.doigts[i / 4 - 1]); });
+  if (nommer && m.geste) etiqueter(p, m.geste);
   g.restore();
 }
+function etiqueter(pts, texte) {                // le nom, au-dessus de ce qui est suivi
+  let x = 0, y = Infinity; pts.forEach(q => { x += q[0] / pts.length; y = Math.min(y, q[1]); }); police(18, 600); const l = g.measureText(texte).width + 24; x = Math.max(10, Math.min(W - 10 - l, x - l / 2)); y = Math.max(10, y - 58);
+  verre(x, y, l, 34); g.fillStyle = BLANC; police(18, 600); g.textAlign = 'left'; g.fillText(texte, x + 12, y + 23);
+}
 
-function trace(pts, couleur, epaisseur) {
+
+function trace(pts, couleur, epaisseur, ferme) {
   if (!pts || pts.length < 2) return;
-  g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = couleur; g.lineWidth = epaisseur;
-  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.stroke(); g.restore();
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; const l = () => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (ferme) g.closePath(); g.stroke(); };
+  g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = epaisseur + 5; l(); g.strokeStyle = couleur; g.lineWidth = epaisseur; l(); g.restore();
 }
 
 
@@ -862,40 +781,41 @@ function etiquettesFixes() {
 }
 
 function legende(petit, grand, couleur) {       // la réponse de l'IA, en bas
-  const taille = ajuster(grand, 640, 50, 26, 600), lg = g.measureText(grand).width; police(17, 500);
-  const l = Math.max(lg, petit ? g.measureText(petit).width : 0) + 60, h = (petit ? 40 : 18) + taille * 1.2, x = Math.round(W / 2 - l / 2), y = Math.round(H - h - 24);
-  verre(x, y, l, h); g.fillStyle = couleur || VERT; g.fillRect(x, y, l, 2); g.textAlign = 'center';
-  if (petit) { g.fillStyle = GRIS; police(17, 500); g.fillText(petit, W / 2, y + 29); }
-  g.fillStyle = couleur || VERT; police(taille, 600); g.fillText(grand, W / 2, y + h - 15 - taille * 0.12);
+  const taille = ajuster(grand, 640, 44, 24, 600), lg = g.measureText(grand).width; police(16, 450);
+  const l = Math.max(lg, petit ? g.measureText(petit).width : 0) + 56, h = (petit ? 38 : 16) + taille * 1.25, x = Math.round(W / 2 - l / 2), y = Math.round(H - h - 26);
+  verre(x, y, l, h); g.textAlign = 'center'; if (petit) { g.fillStyle = GRIS; police(16, 450); g.fillText(petit, W / 2, y + 28); }
+  g.fillStyle = BLANC; police(taille, 600); g.fillText(grand, W / 2, y + h - 14 - taille * 0.14);
 }
 
 function carteBarres(lignes) {                  // à droite : une barre par mesure
   const l = 226, x = W - l - 24, y = 24, pas = 34; verre(x, y, l, 16 + lignes.length * pas);
   lignes.forEach((v, i) => {
-    const yy = y + 27 + i * pas; g.fillStyle = v.fort ? VERT : BLANC; police(15, 500); g.textAlign = 'left'; g.fillText(v.nom, x + 14, yy); g.textAlign = 'right'; g.fillText(v.texte, x + l - 14, yy);
-    g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(x + 14, yy + 7, l - 28, 3); g.fillStyle = VERT; g.fillRect(x + 14, yy + 7, Math.max(0, Math.min(1, v.part)) * (l - 28), 3);
+    const yy = y + 27 + i * pas; g.fillStyle = v.fort ? VIF : BLANC; police(15, 500); g.textAlign = 'left'; g.fillText(v.nom, x + 14, yy); g.textAlign = 'right'; g.fillText(v.texte, x + l - 14, yy);
+    g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(x + 14, yy + 7, l - 28, 3); g.fillStyle = VIF; g.fillRect(x + 14, yy + 7, Math.max(0, Math.min(1, v.part)) * (l - 28), 3);
   });
   return y + 16 + lignes.length * pas;
 }
 function carteHumeur(y) {                       // carré : désagréable ↔ agréable, calme ↔ excité
   const c = 150, x = W - c - 24, [v, a] = S.emo.va; verre(x, y, c, c); g.strokeStyle = 'rgba(255,255,255,0.2)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x + c / 2, y + 8); g.lineTo(x + c / 2, y + c - 8); g.moveTo(x + 8, y + c / 2); g.lineTo(x + c - 8, y + c / 2); g.stroke();
   police(12, 500); g.fillStyle = GRIS; g.textAlign = 'center'; g.fillText('excité', x + c / 2, y + 18); g.fillText('calme', x + c / 2, y + c - 8); g.textAlign = 'left'; g.fillText('−', x + 8, y + c / 2 - 5); g.textAlign = 'right'; g.fillText('+', x + c - 8, y + c / 2 - 5);
-  g.fillStyle = VERT; carre([x + c / 2 + v * c * 0.42, y + c / 2 - a * c * 0.42], 14);
+  g.fillStyle = VIF; carre([x + c / 2 + v * c * 0.42, y + c / 2 - a * c * 0.42], 14);
 }
 
 
+function dessinerForme(f) {                     // contour net, avec un repère à chaque coin
+  trace(f.ligne, BLANC, 4, true); if (f.ligne.length < 20) f.ligne.forEach(p => repere(p, 6, true)); etiqueter(f.ligne, `${f.nom} ${pourcent(f.confiance)}`);
+}
 function sceneObjets() {
-  const O = S.objets, vus = O.visibles || [];
-  vus.filter(o => o.boite).forEach(o => { if (o.pts) { g.save(); g.strokeStyle = VERT; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); o.pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.stroke(); g.restore(); } const [x, y, l, h] = o.boite; cibler([[x, y], [x + l, y + h]], `${o.nom} ${pourcent(o.score)}`, o.pts ? 16 : 0); });
-  const m = vus.slice().sort((a, b) => (b.type === 'forme') - (a.type === 'forme') || b.score - a.score)[0];
-  if (m) legende('', m.nom);
-  else if (S.virtuel && !S.virtuel.media) legende('', 'Clique sur une carte', BLANC);
-  else legende('', 'Je cherche', BLANC);
+  const O = S.objets, vus = O.visibles || [], f = O.vue;
+  if (!f) vus.forEach(o => { const [x, y, l, h] = o.boite; cibler([[x, y], [x + l, y + h]], `${o.nom} ${pourcent(o.score)}`, 0); });
+  if (f) dessinerForme(f);
+  const m = f || vus.slice().sort((a, b) => b.score - a.score)[0];
+  if (m) legende('', m.nom); else if (S.virtuel && !S.virtuel.media) legende('', 'Clique sur une carte', BLANC); else legende('', 'Montre une forme ou un objet', BLANC);
 }
 
 function sceneDessin(t) {
   const D = S.dessin, T = S.suivi;
-  dessinerTraines(t); dessinerTrait(D);
+  dessinerTrait(D);
   if (D.apprend) legende(`encore ${D.apprend.reste}`, D.apprend.nom, BLANC);
   else if (D.trait) return;
   else if (D.resultat) { if (D.resultat.nom) legende(D.resultat.appris ? 'appris' : pourcent(D.resultat.confiance), D.resultat.nom); else legende('', 'Inconnu', BLANC); }
@@ -904,15 +824,15 @@ function sceneDessin(t) {
   else legende('', 'Lève l\'index', BLANC);
 }
 function dessinerTrait(D) {
-  if (D.trait) { trace(D.trait, VERT, 7); g.fillStyle = BLANC; carre(D.trait[D.trait.length - 1], 16); }
-  else if (D.resultat) trace(D.resultat.pts, D.resultat.nom ? VERT : GRIS, 7);
+  if (D.trait) { trace(D.trait, VIF, 6); repere(D.trait[D.trait.length - 1], 8, true); }
+  else if (D.resultat) trace(D.resultat.pts, D.resultat.nom ? VIF : GRIS, 7);
 }
 
 
 function sceneSuivi() {
   const T = S.suivi, E = S.emo, R = S.regard, t = performance.now();
   if (S.virtuel && !S.virtuel.media) { legende('', 'Choisis une photo ou une vidéo', BLANC); return; }
-  if (viseur()) return;
+  if (actif('c-regard') && viseur()) return;
   const voulus = besoins(), manque = voulus.filter(n => !T[n]);
   if (T.resVisage && E.p && actif('c-emotions')) { const y = carteBarres(Vision.EMOTIONS.map((n, i) => ({ nom: n, part: E.p[i], texte: pourcent(E.p[i]), fort: n === E.nom }))); if (E.net) carteHumeur(y + 10); }
   if (T.resVisage && actif('c-regard')) { const L = [`Regard ${R.dir}`, `Clins ${R.clins}`, `Attention ${pourcent(R.attention || 0)}`]; police(15, 500); verre(24, 24, 190, 94); g.textAlign = 'left'; g.fillStyle = BLANC; L.forEach((v, i) => g.fillText(v, 38, 51 + i * 26)); }
@@ -925,47 +845,39 @@ function sceneSuivi() {
 
 function sceneJeu(t) {
   const J = S.jeu;
-  if (J.source !== 'dessin') { if (J.source !== 'mimes') (S.objets.visibles || []).filter(o => o.boite).forEach(o => cibler([[o.boite[0], o.boite[1]], [o.boite[0] + o.boite[2], o.boite[1] + o.boite[3]]], o.nom, 12)); else if (S.suivi.resVisage) cibler(S.suivi.resVisage.pts, S.emo.nom, 22); } else { dessinerTraines(t); dessinerTrait(S.dessin); }
+  if (J.source !== 'dessin') { if (J.source === 'formes') { if (S.objets.vue) dessinerForme(S.objets.vue); } else if (J.source !== 'mimes') (S.objets.visibles || []).filter(o => o.boite).forEach(o => cibler([[o.boite[0], o.boite[1]], [o.boite[0] + o.boite[2], o.boite[1] + o.boite[3]]], o.nom, 12)); else if (S.suivi.resVisage) etiqueter(S.suivi.resVisage.pts, S.emo.nom || '…'); } else dessinerTrait(S.dessin);
   if (J.enCours) {
     const reste = Math.max(0, Math.ceil((niveau().duree - (t - J.t0)) / 1000)), x = W - 224;
     verre(x, 24, 200, 92); g.textAlign = 'left'; g.fillStyle = GRIS; police(15, 500); g.fillText('Score', x + 18, 50); g.fillText('Temps', x + 112, 50);
-    police(42, 600); g.fillStyle = VERT; g.fillText(String(J.score), x + 18, 98); g.fillStyle = BLANC; g.fillText(String(reste), x + 112, 98);
+    police(42, 600); g.fillStyle = VIF; g.fillText(String(J.score), x + 18, 98); g.fillStyle = BLANC; g.fillText(String(reste), x + 112, 98);
     legende({ dessin: 'Dessine', mimes: 'Mime' }[J.source] || 'Montre', J.cible);
-    if (delaiCible()) { const part = Math.max(0, 1 - (t - J.tCible) / delaiCible()); g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(W / 2 - 160, H - 14, 320, 4); g.fillStyle = VERT; g.fillRect(W / 2 - 160, H - 14, 320 * part, 4); }
+    if (delaiCible()) { const part = Math.max(0, 1 - (t - J.tCible) / delaiCible()); g.fillStyle = 'rgba(255,255,255,0.2)'; g.fillRect(W / 2 - 160, H - 14, 320, 4); g.fillStyle = VIF; g.fillRect(W / 2 - 160, H - 14, 320 * part, 4); }
   } else if (J.fini) legende('Terminé', `${J.score} point${J.score > 1 ? 's' : ''}`);
   else legende('', niveau().nom, BLANC);
-  if (J.bravo > t) { g.strokeStyle = VERT; g.lineWidth = 12; g.strokeRect(6, 6, W - 12, H - 12); }
+  if (J.bravo > t) { g.strokeStyle = VIF; g.lineWidth = 12; g.strokeRect(6, 6, W - 12, H - 12); }
 }
 
-/* écran d'accueil : une main filaire qui tourne lentement */
+/* écran d'accueil */
 
 const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SIGNES = '01<>[]{}/#$%&=+*ABCDEF', pluie = Array.from({ length: 64 }, (_, i) => ({ y: (i * 137) % 45, v: 0.05 + ((i * 53) % 10) / 90 })); let tPluie = 0;
-const gPluie = toile(640, 360).getContext('2d'); gPluie.fillStyle = '#020503'; gPluie.fillRect(0, 0, 640, 360);
+const REPOS = [[0,0,0],[-0.23,0.25,-0.1],[-0.44,0.66,-0.27],[-0.5,0.96,-0.35],[-0.54,1.21,-0.41],[-0.21,1.05,-0.01],[-0.27,1.46,-0.11],[-0.3,1.67,-0.25],[-0.29,1.82,-0.38],[0,1,0],[0.02,1.46,-0.14],[0.05,1.74,-0.27],[0.05,1.88,-0.41],[0.2,0.92,0.02],[0.26,1.36,-0.1],[0.32,1.62,-0.26],[0.35,1.71,-0.39],[0.38,0.83,-0.01],[0.5,1.17,-0.08],[0.57,1.37,-0.17],[0.61,1.52,-0.24]];
 function sceneAccueil(t) {
-  if (t - tPluie > 45 && !(calme && tPluie)) { tPluie = t; gPluie.fillStyle = 'rgba(2,5,3,0.10)'; gPluie.fillRect(0, 0, 640, 360); gPluie.font = '9px "JetBrains Mono", monospace'; pluie.forEach((c, i) => { c.y += c.v * 8; if (c.y > 46) c.y = -Math.random() * 12; gPluie.fillStyle = Math.random() < 0.1 ? '#d6ffe0' : '#00ff41'; gPluie.fillText(SIGNES[Math.random() * SIGNES.length | 0], i * 10, Math.floor(c.y) * 8); }); }
-  g.drawImage(gPluie.canvas, 0, 0, W, H); g.fillStyle = 'rgba(2,5,3,0.62)'; g.fillRect(0, 0, W, H);
-  const a = calme ? 0.35 : Math.sin(t / 2600) * 0.75, b = Os3D.a('main') ? Os3D.repos() : null;
-  if (b) {                                      // axes du modèle : on redresse la main, puis on la fait pivoter
-    const c = b[9], l = Math.hypot(...c), Y = c.map(v => v / l), q = [0, 1, 2].map(i => b[17][i] - b[5][i]), d = q.reduce((n, v, i) => n + v * Y[i], 0), X0 = q.map((v, i) => v - Y[i] * d), m = Math.hypot(...X0), X = X0.map(v => v / m), Z = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]];
-    const pts = b.map(p => { const e = A => p[0] * A[0] + p[1] * A[1] + p[2] * A[2], x = e(X), y = e(Y), z = e(Z); return [W / 2 + (x * Math.cos(a) + z * Math.sin(a)) * 2.65, 545 - y * 2.65, (-x * Math.sin(a) + z * Math.cos(a)) * 2.65]; }); g.drawImage(Os3D.rendre({ mains: [{ pts, droite: true }], corps: null, visage: null }, 1), 0, 0);
-  }
-  coins(W / 2 - 280, 32, 560, 560, 'rgba(0,255,65,0.7)', 2, 36);
-  gAmb.fillStyle = '#0a140d'; gAmb.fillRect(0, 0, 64, 36);
+  g.fillStyle = NOIR; g.fillRect(0, 0, W, H); const a = calme ? 0.35 : Math.sin(t / 2600) * 0.7, k = 205;
+  const pts = REPOS.map(([x, y, z]) => [W / 2 + (x * Math.cos(a) + z * Math.sin(a)) * k, 505 - y * k * 1.12, (z * Math.cos(a) - x * Math.sin(a)) * k]);
+  g.save(); g.lineCap = g.lineJoin = 'round'; dessinerMain({ pts, l: 190, perdue: 0, etat: null }, false); g.restore();
+  gAmb.fillStyle = NOIR; gAmb.fillRect(0, 0, 64, 36);
 }
 
 function dessinerScene(t) {
   g.textBaseline = 'alphabetic';
   if (!S.camOn || !S.cadre) { sceneAccueil(t); return; }
   g.drawImage(fond, 0, 0);
-  if (actif('c-nuit')) { g.globalCompositeOperation = 'color'; g.fillStyle = '#0f8f35'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
-  g.fillStyle = 'rgba(2,8,4,0.26)'; g.fillRect(0, 0, W, H);
+  if (actif('c-nuit')) { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+  g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, 0, W, H);
   if (!S.virtuel || S.virtuel.media) dessinerSuivi();
   if (S.mode === 'objets') sceneObjets(); else if (S.mode === 'dessin') sceneDessin(t); else if (S.mode === 'suivi') sceneSuivi(); else sceneJeu(t);
-  lignesEcran(); etiquettesFixes();
+  etiquettesFixes();
 }
-let trame = null;
-function lignesEcran() { if (!trame) { const c = toile(1, 4), x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,0.20)'; x.fillRect(0, 0, 1, 1); trame = g.createPattern(c, 'repeat'); } g.fillStyle = trame; g.fillRect(0, 0, W, H); }
 
 const duree = ms => { const s = Math.floor(ms / 1000); return `Arrêter ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 let precedent = 0;
@@ -992,7 +904,7 @@ async function activerCamera() {
   $('alerte').hidden = true;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { alerter('Pas de caméra dans ce navigateur. Essaie avec Chrome.'); return; }
   try {
-    const flux = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false });
+    const flux = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60, min: 15 }, facingMode: 'user' }, audio: false });
     if (S.virtuel) { retirerMedia(); clearInterval(S.virtuel.minuteur); S.virtuel = null; }
     video.srcObject = flux; await video.play(); S.camOn = true; $('depart').hidden = true; majCommandes();
   } catch (e) {
@@ -1029,7 +941,7 @@ function ouvrirMode(mode) {
   S.mode = mode;
   MODES.forEach(m => { $(`m-${m}`).setAttribute('aria-selected', String(m === mode)); $(`v-${m}`).hidden = m !== mode; });
   if (mode !== 'jeu') S.jeu.enCours = false;
-  S.dessin.trait = null; S.dessin.lisse = null; S.dessin.souris = false; S.regard.calib = null; S.vus = new Set(); S.objets.suivis = []; S.objets.visibles = [];
+  S.dessin.trait = null; S.dessin.lisse = null; S.dessin.souris = false; S.regard.calib = null; S.vus = new Set(); Object.assign(S.objets, { suivis: [], visibles: [], vue: null, tour: (S.objets.tour || 0) + 1 }); S.objets.forme.vider();
   majCommandes();
 }
 
@@ -1038,7 +950,7 @@ function majCommandes() {
   majCartes(); montrerPalmares(); montrerListe();
   scene.classList.toggle('tracable', S.camOn && (S.mode === 'dessin' || (S.mode === 'jeu' && S.jeu.enCours && S.jeu.source === 'dessin')));
   const non = !S.camOn || S.jeu.enCours; $('jeu-dessin').disabled = $('jeu-formes').disabled = non; $('jeu-objets').disabled = $('jeu-mimes').disabled = non || (S.virtuel && !S.virtuel.media);
-  $('reglage-os').hidden = !actif('c-os');
+  $('calibrer').hidden = !actif('c-regard');
 }
 
 async function demarrer() {
@@ -1054,19 +966,18 @@ async function demarrer() {
   ['formes', 'objets', 'mimes'].forEach(n => $('jeu-' + n).addEventListener('click', () => lancerPartie(n)));
   $('jeu-dessin').addEventListener('click', () => lancerPartie('dessin'));
   $('filmer').addEventListener('click', basculerFilm); $('garder').addEventListener('click', garderFilm);
-  ['c-mains', 'c-visage', 'c-regard', 'c-emotions', 'c-corps', 'c-os', 'c-nuit'].forEach(id => $(id).addEventListener('click', () => {
+  ['c-mains', 'c-visage', 'c-regard', 'c-emotions', 'c-corps', 'c-nuit'].forEach(id => $(id).addEventListener('click', () => {
     $(id).setAttribute('aria-pressed', String(!actif(id)));
-    if (id === 'c-os') $('reglage-os').hidden = !actif(id);
+    if (id === 'c-regard') $('calibrer').hidden = !actif(id);
   }));
   $('calibrer').addEventListener('click', () => { if (S.regard.calib) { S.regard.calib = null; return; } if (!S.regard.actif) { alerter('Montre ton visage d\'abord.'); return; } S.regard.calib = { i: 0, t0: 0, X: [], Y: [] }; });
   $('capture').addEventListener('click', () => scene.toBlob(async b => { const nom = nomFichier().replace('.webm', '.png'); if (telecharger) { try { await telecharger.save({ filename: nom, data: b }); } catch (e) {} } else { const l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = nom; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 9000); } }));
   MODES.forEach(m => $(`m-${m}`).addEventListener('click', () => ouvrirMode(m)));
 
 
-  try { await Promise.all([document.fonts.load('700 40px "JetBrains Mono"'), document.fonts.load('500 16px "JetBrains Mono"')]); } catch (e) {}
+  try { await Promise.all([document.fonts.load('600 40px Inter'), document.fonts.load('450 16px Inter')]); } catch (e) {}
   requestAnimationFrame(boucle);
   S.pret = true; majCommandes();
-  try { Os3D.preparer(W, H); Os3D.charger('main', await octets('os-main')); octets('os-corps').then(o => Os3D.charger('corps', o)).catch(e => console.warn(e)); } catch (e) { console.warn('os 3D indisponibles', e); }
   try { await preparerSuivi(); if (!S.virtuel) { assurer('mains'); assurer('visage'); } }
   catch (e) { console.error(e); ['mains', 'visage', 'corps', 'objets'].forEach(n => { S.suivi.enCharge[n] = 'erreur'; }); }
 }
